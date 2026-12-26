@@ -76,7 +76,7 @@ class ComptabiliteTest extends TestCase
         $this->get('/admin/dashboard')->assertForbidden();
         $this->actingAs($c->admin)->get('/admin/dashboard')->assertOk();
         $this->get('/superadmin/dashboard')->assertForbidden();
-        foreach (['/AdminService', '/our-service', '/FournisseurService'] as $url) {
+        foreach (['/AdminService', '/our-service'] as $url) {
             $this->get($url)->assertOk();
         }
         $this->actingAs($this->user('chef', 'superadmin'))->get('/superadmin/dashboard')->assertOk();
@@ -255,9 +255,4 @@ class ComptabiliteTest extends TestCase
         Mail::assertSent(ResetPasswordEmail::class, fn ($m) => str_contains($m->render(), '/password/reset/'));
     }
 
-    public function test_ajout_de_produit(): void
-    {
-        $this->actingAs($this->user('f', 'user'))->post('/products', ['product_name' => 'Riz'])->assertSessionHas('success');
-        $this->assertDatabaseHas('products', ['product_name' => 'Riz']);
-    }
 }

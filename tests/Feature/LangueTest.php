@@ -58,7 +58,10 @@ class LangueTest extends TestCase
         };
         $visiter(['/login', '/register', '/password/reset', '/password/reset/abc']);
         $this->actingAs($admin);
-        $visiter(['/admin/dashboard', '/journals', '/journals/create', "/journals/{$j->id}/edit", '/grand-livre', '/balance', '/compte-resultat', '/comptes', "/comptes/{$a->id}/edit", '/AdminService', '/our-service', '/FournisseurService']);
+        $visiter(['/admin/dashboard', '/journals', '/journals/create', "/journals/{$j->id}/edit", '/grand-livre', '/balance', '/compte-resultat', '/comptes', "/comptes/{$a->id}/edit", '/AdminService', '/our-service']);
+        $p = $admin->products()->create(['product_name' => 'أرز', 'price' => 5, 'quantity' => 2]);
+        $admin->forceFill(['is_supplier' => true])->save();
+        $visiter(['/fournisseur/dashboard', '/products/create', "/products/{$p->id}/edit", '/admin/dashboard']);
         $this->actingAs(tap($u('مدير', 'superadmin'))->save());
         $visiter(['/superadmin/dashboard']);
         $this->actingAs(tap($u('زائر', 'user'))->save());

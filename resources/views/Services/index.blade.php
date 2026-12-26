@@ -13,10 +13,13 @@
         <img src="{{ asset('images/logo.jpeg') }}" alt="Logo">
         <h1>{{ __("Êtes-vous ?") }}</h1>
         <div class="user-types">
-            <a href="{{ route('ServiceFournisseur') }}" class="user-type fournisseur">
-                <i class="fas fa-truck icon"></i>
-                <h2>{{ __("Fournisseur") }}</h2>
-            </a>
+            <form method="POST" action="{{ route('supplier.activate') }}" style="display: contents">
+                @csrf
+                <button class="user-type fournisseur" style="border: 0; font-family: inherit">
+                    <i class="fas fa-truck icon"></i>
+                    <h2>{{ __("Fournisseur") }}</h2>
+                </button>
+            </form>
             <a href="{{ route('ServiceAdmin') }}" class="user-type admin">
                 <i class="fas fa-user-tie icon"></i>
                 <h2>{{ __("Administrateur") }}</h2>

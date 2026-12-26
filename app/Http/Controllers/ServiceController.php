@@ -15,8 +15,4 @@ class ServiceController extends Controller
     {
         return view('Services.AdminService');
     }
-    public function ServiceFournisseur()
-    {
-        return view('Services.FournisseurService');
-    }
 }

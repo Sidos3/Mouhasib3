@@ -8,10 +8,14 @@ class HomeController extends Controller
 {
     public function index(Request $request)
     {
-        return match ($request->user()->role) {
-            'admin' => redirect()->route('admin.dashboard'),
-            'comptable' => redirect()->route('comptable.dashboard'),
-            'superadmin' => redirect()->route('superadmin.dashboard'),
+        $user = $request->user();
+        $entreprise = $user->companyDashboard();
+
+        return match (true) {
+            $user->role === 'superadmin' => redirect()->route('superadmin.dashboard'),
+            // Avec deux espaces, on revient au dernier utilisé.
+            $user->is_supplier && (! $entreprise || $user->last_space === 'fournisseur') => redirect()->route('supplier.dashboard'),
+            $entreprise !== null => redirect()->route($entreprise),
             default => view('home'),
         };
     }

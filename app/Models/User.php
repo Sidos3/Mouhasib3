@@ -39,6 +39,7 @@ class User extends Authenticatable
      */
     protected $casts = [
         'is_confirmed' => 'boolean',
+        'is_supplier' => 'boolean',
     ];
 
     // Overriding the notification method for email verification
@@ -50,6 +51,25 @@ class User extends Authenticatable
     public function company()
     {
         return $this->hasOne(Company::class, 'admin_user_id');
+    }
+
+    public function products()
+    {
+        return $this->hasMany(Product::class, 'fournisseur_user_id');
+    }
+
+    /** Tableau de bord de l'entreprise, ou null si l'utilisateur n'en a pas. */
+    public function companyDashboard(): ?string
+    {
+        return ['admin' => 'admin.dashboard', 'comptable' => 'comptable.dashboard'][$this->role] ?? null;
+    }
+
+    /** Retient le dernier espace ouvert, pour y revenir à la prochaine connexion. */
+    public function rememberSpace(string $espace): void
+    {
+        if ($this->last_space !== $espace) {
+            $this->forceFill(['last_space' => $espace])->save();
+        }
     }
 
     /** Entreprises dont l'utilisateur est propriétaire ou comptable. */

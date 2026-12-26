@@ -48,8 +48,13 @@ Route::middleware('auth')->group(function () {
     // Services
     Route::get('/our-service', [ServiceController::class, 'index'])->name('OurService');
     Route::get('/AdminService', [ServiceController::class, 'ServiceAdmin'])->name('ServiceAdmin');
-    Route::get('/FournisseurService', [ServiceController::class, 'ServiceFournisseur'])->name('ServiceFournisseur');
-    Route::post('/products', [ProductController::class, 'store'])->name('Add_Product');
+
+    // Espace fournisseur
+    Route::post('/fournisseur/activer', [ProductController::class, 'activate'])->name('supplier.activate');
+    Route::middleware('supplier')->group(function () {
+        Route::get('/fournisseur/dashboard', [ProductController::class, 'index'])->name('supplier.dashboard');
+        Route::resource('products', ProductController::class)->except(['index', 'show'])->whereNumber('product');
+    });
 
     // Entreprises
     Route::post('/create-company', [CompanyController::class, 'createCompany'])->name('create.company');

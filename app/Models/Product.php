@@ -13,12 +13,14 @@ class Product extends Model
         'fournisseur_user_id',
         'product_name',
         'product_type',
+        'price',
+        'quantity',
     ];
+
+    protected $casts = ['price' => 'decimal:2', 'quantity' => 'integer'];
 
     public function fournisseur()
     {
         return $this->belongsTo(User::class, 'fournisseur_user_id');
     }
-
-    // Define other relationships and methods as needed
 }
