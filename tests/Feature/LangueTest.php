@@ -56,9 +56,9 @@ class LangueTest extends TestCase
                 $this->assertDoesNotMatchRegularExpression('/\p{Latin}{2,}/u', $texte, $url);
             }
         };
-        $visiter(['/login', '/register', '/password/reset', '/password/reset/abc']);
+        $visiter(['/', '/login', '/register?activite=pharmacie', '/password/reset', '/password/reset/abc']);
         $this->actingAs($admin);
-        $visiter(['/admin/dashboard', '/journals', '/journals/create', "/journals/{$j->id}/edit", '/grand-livre', '/balance', '/compte-resultat', '/comptes', "/comptes/{$a->id}/edit", '/AdminService']);
+        $visiter(['/admin/dashboard', '/journals', '/journals/create', "/journals/{$j->id}/edit", '/grand-livre', '/balance', '/compte-resultat', '/comptes', "/comptes/{$a->id}/edit", '/AdminService', '/comptable/ajouter']);
         $f = tap($u('مورد', 'fournisseur'))->save();
         $p = $f->products()->create(['product_name' => 'أرز', 'price' => 5, 'quantity' => 2]);
         $this->actingAs($f);
@@ -66,7 +66,7 @@ class LangueTest extends TestCase
         $this->actingAs(tap($u('مدير', 'superadmin'))->save());
         $visiter(['/superadmin/dashboard']);
         $this->actingAs(tap($u('زائر', 'user'))->save());
-        $visiter(['/home', '/our-service']);
+        $visiter(['/our-service', '/AdminService']);
     }
 
     public function test_choix_de_la_langue(): void

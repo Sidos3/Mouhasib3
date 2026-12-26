@@ -7,12 +7,17 @@
             <div class="user_card">
                 <div class="d-flex justify-content-center">
                     <div class="brand_logo_container">
-                        <a href="{{ route('home') }}"><img src="{{ asset('images/logo.jpeg') }}" class="brand_logo" alt="Logo"></a>
+                        <a href="{{ route('accueil') }}"><img src="{{ asset('images/logo.jpeg') }}" class="brand_logo" alt="Logo"></a>
                     </div>
                 </div>
                 <div class="d-flex justify-content-center form_container">
                     <form method="POST" action="{{ route('register') }}">
                         @csrf
+                        <input type="hidden" name="activity" value="{{ $activite }}">
+                        <p class="text-center" style="background: #fff; border-radius: 10px; padding: 8px 12px">
+                            {{ __("Votre activité") }} : <strong>{{ \App\Support\Activites::nom($activite) }}</strong>
+                            · <a href="{{ route('accueil') }}#activites" style="color: #005f5f; text-decoration: underline">{{ __("Changer") }}</a>
+                        </p>
                         <div class="input-group mb-3">
                             <div class="input-group-prepend">
                                 <span class="input-group-text"><i class="fas fa-user"></i></span>

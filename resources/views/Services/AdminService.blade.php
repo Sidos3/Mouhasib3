@@ -42,8 +42,19 @@
                     <div>{{ $message }}</div>
                 @enderror
 
+                <label for="activity">{{ __("Activité de l'entreprise") }}</label>
+                <select id="activity" name="activity" style="width: 100%; padding: 10px; margin-bottom: 12px">
+                    @foreach (\App\Support\Activites::entreprises() as $cle => $a)
+                        <option value="{{ $cle }}" @selected(old('activity', auth()->user()->activity ?? 'autre') === $cle)>{{ __($a[0]) }}</option>
+                    @endforeach
+                </select>
+                @error('activity')
+                    <div>{{ $message }}</div>
+                @enderror
+
+                <h3>{{ __("Comptable (facultatif)") }}</h3>
                 <label for="email">{{ __("E-mail du comptable") }}</label>
-                <input type="email" id="email" name="email" value="{{ old('email') }}" required>
+                <input type="email" id="email" name="email" value="{{ old('email') }}">
                 @error('email')
                     <div>{{ $message }}</div>
                 @enderror
@@ -67,7 +78,11 @@
         </div>
     </div>
     
-    <a href="{{ route('home') }}" style="color: #fff" class="back-button">{{ __("Retour à la page d'accueil") }}</a>
+    @if (auth()->user()->role === 'admin')
+        <a href="{{ route('home') }}" style="color: #fff" class="back-button">{{ __("Tableau de bord") }}</a>
+    @else
+        <a href="{{ route('OurService') }}" style="color: #fff" class="back-button">{{ __("Changer d'activité") }}</a>
+    @endif
    
 </body>
 </html>

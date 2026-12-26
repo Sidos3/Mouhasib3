@@ -9,6 +9,9 @@
         <div class="actions">
             <a class="btn" href="{{ route('journals.create') }}">{{ __("Nouvelle écriture") }}</a>
             @if (auth()->user()->role === 'admin')
+                @unless ($currentCompany->comptable_user_id)
+                    <a class="btn clair" href="{{ route('company.comptable.create') }}">{{ __("Ajouter un comptable") }}</a>
+                @endunless
                 <a class="btn clair" href="{{ route('ServiceAdmin') }}">{{ __("Ajouter une entreprise") }}</a>
             @endif
         </div>

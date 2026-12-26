@@ -36,12 +36,12 @@ class FournisseurTest extends TestCase
     public function test_un_fournisseur_revient_a_son_tableau_de_bord(): void
     {
         $this->user('ali');
-        $this->connexion('ali')->assertOk(); // pas encore d'espace : accueil
+        $this->connexion('ali')->assertRedirect('/our-service');
         $this->get('/fournisseur/dashboard')->assertRedirect('/home');
         $this->post('/products', self::RIZ)->assertRedirect('/home');
         $this->assertSame(0, Product::count());
 
-        $this->post('/fournisseur/activer')->assertRedirect('/fournisseur/dashboard');
+        $this->post('/our-service', ['activity' => 'fournisseur'])->assertRedirect('/home');
         $this->connexion('ali')->assertRedirect('/fournisseur/dashboard');
     }
 
@@ -63,7 +63,7 @@ class FournisseurTest extends TestCase
     {
         $u = $this->user('admin1', 'admin');
         Company::create(['company_name' => 'A', 'admin_user_id' => $u->id]);
-        $this->actingAs($u)->post('/fournisseur/activer')->assertForbidden();
+        $this->actingAs($u)->post('/our-service', ['activity' => 'fournisseur'])->assertForbidden();
         $this->get('/fournisseur/dashboard')->assertRedirect('/home');
         $this->get('/admin/dashboard')->assertOk()->assertDontSee('ournisseur');
     }
@@ -101,6 +101,6 @@ class FournisseurTest extends TestCase
     public function test_acces(): void
     {
         $this->get('/fournisseur/dashboard')->assertRedirect('/login');
-        $this->actingAs($this->user('c', 'comptable'))->post('/fournisseur/activer')->assertForbidden();
+        $this->actingAs($this->user('c', 'comptable'))->post('/our-service', ['activity' => 'fournisseur'])->assertForbidden();
     }
 }

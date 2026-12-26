@@ -65,7 +65,7 @@ class ComptabiliteTest extends TestCase
     public function test_toutes_les_pages_s_affichent(): void
     {
         $c = $this->entreprise('A');
-        foreach (['/login', '/register', '/password/reset', '/password/reset/abc'] as $url) {
+        foreach (['/', '/login', '/register?activite=boutique', '/password/reset', '/password/reset/abc'] as $url) {
             $this->get($url)->assertOk();
         }
         $this->actingAs($c->comptable)->post('/journals', $this->ecriture($c, '512', '707', '100', now()->toDateString()));
@@ -79,7 +79,7 @@ class ComptabiliteTest extends TestCase
         $this->get('/AdminService')->assertOk();
         $this->get('/our-service')->assertRedirect('/home'); // rôle déjà choisi
         $this->actingAs($this->user('chef', 'superadmin'))->get('/superadmin/dashboard')->assertOk();
-        $this->actingAs($this->user('simple', 'user'))->get('/home')->assertOk();
+        $this->actingAs($this->user('simple', 'user'))->get('/home')->assertRedirect('/our-service');
         $this->get('/our-service')->assertOk();
         $this->get('/journals')->assertRedirect('/AdminService');
         $this->actingAs($this->user('seul', 'comptable'))->get('/journals')->assertForbidden();
@@ -207,7 +207,7 @@ class ComptabiliteTest extends TestCase
     public function test_inscription_confirmation_connexion(): void
     {
         Mail::fake();
-        $this->post('/register', ['username' => 'ali', 'email' => 'ali@example.com', 'phone_number' => '22', 'role' => 'superadmin', 'password' => 'motdepasse', 'password_confirmation' => 'motdepasse'])->assertRedirect('/login');
+        $this->post('/register', ['username' => 'ali', 'email' => 'ali@example.com', 'phone_number' => '22', 'activity' => 'boutique', 'role' => 'superadmin', 'password' => 'motdepasse', 'password_confirmation' => 'motdepasse'])->assertRedirect('/login');
         $u = User::firstWhere('username', 'ali');
         $this->assertSame('user', $u->role);
         $this->post('/login', ['username' => 'ali', 'password' => 'motdepasse'])->assertSessionHasErrors('username');

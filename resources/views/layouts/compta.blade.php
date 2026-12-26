@@ -12,7 +12,7 @@
         <div class="entete-ligne">
             <img src="{{ asset('images/logo.jpeg') }}" alt="">
             <a class="marque" href="{{ route('home') }}">Mouhasib</a>
-            @if (isset($currentCompany))
+            @if (isset($currentCompany) && in_array(auth()->user()->role, ['admin', 'comptable']))
                 @if ($accessibleCompanies->count() > 1)
                     <form id="choix-entreprise" method="POST">
                         @csrf
@@ -35,7 +35,7 @@
                 </form>
             </div>
         </div>
-        @if (isset($currentCompany))
+        @if (isset($currentCompany) && in_array(auth()->user()->role, ['admin', 'comptable']))
             <div class="menu">
                 <nav aria-label="{{ __("Comptabilité") }}">
                     @foreach ([

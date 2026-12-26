@@ -10,7 +10,7 @@
         <div class="user_card">
             <div class="d-flex justify-content-center">
                 <div class="brand_logo_container">
-                    <img src="{{ asset('images/logo.jpeg') }}" class="brand_logo" alt="Logo">
+                    <a href="{{ route('accueil') }}"><img src="{{ asset('images/logo.jpeg') }}" class="brand_logo" alt="{{ __("Accueil") }}"></a>
                 </div>
             </div>
             <div class="d-flex justify-content-center form_container">
@@ -51,7 +51,7 @@
             </div>
             <div class="mt-4">
                 <div class="d-flex flex-wrap justify-content-center links">
-                    <span>{{ __("Vous n'avez pas de compte ?") }}</span> <a href="{{ route('register') }}" class="mx-2">{{ __("Créer un compte") }}</a>
+                    <span>{{ __("Vous n'avez pas de compte ?") }}</span> <a href="{{ route('accueil') }}#activites" class="mx-2">{{ __("Créer un compte") }}</a>
                 </div>
                 @if (Route::has('password.request'))
                     <div class="d-flex flex-wrap justify-content-center links">

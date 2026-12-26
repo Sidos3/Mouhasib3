@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Activites;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use App\Mail\RegistrationMail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 
 class RegisterController extends Controller
@@ -23,9 +25,20 @@ class RegisterController extends Controller
         $this->middleware('guest');
     }
 
+    /** L'activité se choisit d'abord sur la page d'accueil. */
+    public function showRegistrationForm(Request $request)
+    {
+        $activite = $request->old('activity', $request->query('activite'));
+
+        return Activites::existe($activite)
+            ? view('auth.register', ['activite' => $activite])
+            : redirect()->to(route('accueil').'#activites');
+    }
+
     protected function validator(array $data)
     {
         return Validator::make($data, [
+            'activity' => ['required', Rule::in(array_keys(Activites::LISTE))],
             'username' => ['required', 'string', 'max:255', 'unique:users'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'phone_number' => ['sometimes', 'nullable', 'string', 'max:20', 'unique:users'],
@@ -41,6 +54,9 @@ class RegisterController extends Controller
             'phone_number' => $data['phone_number'] ?? null,
             'password' => Hash::make($data['password']),
             'confirmation_token' => Str::random(60),
+            'activity' => $data['activity'],
+            // Le rôle vient de l'activité, jamais du formulaire.
+            'role' => Activites::LISTE[$data['activity']][4],
         ]);
     }
 

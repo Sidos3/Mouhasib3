@@ -33,6 +33,7 @@ return [
         'type' => 'النوع',
         'classe' => 'الصنف',
         'numero_compte' => 'رقم الحساب',
+        'activity' => 'النشاط',
         'price' => 'السعر',
         'quantity' => 'الكمية',
         'product_name' => 'اسم المنتج',

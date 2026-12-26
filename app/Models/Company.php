@@ -26,6 +26,7 @@ class Company extends Model
         'comptable_user_id',
         'company_name',
         'company_address',
+        'activity',
     ];
 
     /**

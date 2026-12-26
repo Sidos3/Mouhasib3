@@ -9,15 +9,6 @@ use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
 {
-    /** Choix définitif du rôle fournisseur, possible seulement si aucun rôle n'est encore choisi. */
-    public function activate(Request $request)
-    {
-        abort_unless($request->user()->role === 'user', 403);
-        $request->user()->update(['role' => 'fournisseur']);
-
-        return redirect()->route('supplier.dashboard');
-    }
-
     public function index(Request $request)
     {
         $products = $request->user()->products();

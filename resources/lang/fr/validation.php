@@ -24,6 +24,7 @@ return [
         'libelle' => 'libellé',
         'code_journal' => 'journal',
         'numero_compte' => 'numéro de compte',
+        'activity' => 'activité',
         'price' => 'prix',
         'quantity' => 'quantité',
         'product_name' => 'nom du produit',

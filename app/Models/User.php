@@ -17,7 +17,7 @@ class User extends Authenticatable
      * @var array
      */
     protected $fillable = [
-        'username',  'email', 'password', 'phone_number', 'confirmation_token', 'role',
+        'username',  'email', 'password', 'phone_number', 'confirmation_token', 'role', 'activity',
     ];
 
 

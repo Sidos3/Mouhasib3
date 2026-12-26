@@ -18,7 +18,8 @@ use App\Http\Controllers\SuperAdminController;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/login');
+// Présentation du programme et choix de l'activité, avant l'inscription
+Route::view('/', 'accueil')->middleware('guest')->name('accueil');
 
 // Choix de la langue, conservé un an, même après déconnexion
 Route::get('/langue/{langue}', fn (string $langue) => back()->withCookie(cookie('locale', $langue, 60 * 24 * 365)))
@@ -48,10 +49,10 @@ Route::middleware('auth')->group(function () {
 
     // Services
     Route::get('/our-service', [ServiceController::class, 'index'])->name('OurService');
+    Route::post('/our-service', [ServiceController::class, 'choose'])->name('activity.choose');
     Route::get('/AdminService', [ServiceController::class, 'ServiceAdmin'])->name('ServiceAdmin');
 
     // Espace fournisseur
-    Route::post('/fournisseur/activer', [ProductController::class, 'activate'])->name('supplier.activate');
     Route::middleware('supplier')->group(function () {
         Route::get('/fournisseur/dashboard', [ProductController::class, 'index'])->name('supplier.dashboard');
         Route::resource('products', ProductController::class)->except(['index', 'show'])->whereNumber('product');
@@ -67,6 +68,10 @@ Route::middleware('auth')->group(function () {
     // Comptabilité de l'entreprise active
     Route::middleware('company')->group(function () {
         Route::get('/admin/dashboard', [ComptableController::class, 'dashboard'])->middleware('admin')->name('admin.dashboard');
+        Route::middleware('admin')->group(function () {
+            Route::get('/comptable/ajouter', [CompanyController::class, 'comptableForm'])->name('company.comptable.create');
+            Route::post('/comptable/ajouter', [CompanyController::class, 'storeComptable'])->name('company.comptable.store');
+        });
         Route::get('/comptable/dashboard', [ComptableController::class, 'dashboard'])->middleware('comptable')->name('comptable.dashboard');
 
         Route::get('/journals/export', [JournalController::class, 'export'])->name('journals.export');

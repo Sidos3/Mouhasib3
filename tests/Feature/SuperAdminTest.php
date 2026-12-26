@@ -46,7 +46,7 @@ class SuperAdminTest extends TestCase
 
     public function test_le_role_s_obtient_seulement_par_la_commande(): void
     {
-        $this->post('/register', ['username' => 'pirate', 'email' => 'p@example.com', 'password' => 'password1', 'password_confirmation' => 'password1', 'role' => 'superadmin']);
+        $this->post('/register', ['username' => 'pirate', 'email' => 'p@example.com', 'password' => 'password1', 'password_confirmation' => 'password1', 'role' => 'superadmin', 'activity' => 'boutique']);
         $this->assertSame('user', User::where('username', 'pirate')->first()->role);
 
         $moi = $this->user('moi', 'user');

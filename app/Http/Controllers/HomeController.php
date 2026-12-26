@@ -10,6 +10,7 @@ class HomeController extends Controller
     {
         $route = $request->user()->dashboardRoute();
 
-        return $route ? redirect()->route($route) : view('home');
+        // Sans rôle : créer son entreprise, ou d'abord choisir une activité.
+        return redirect()->route($route ?? ($request->user()->activity ? 'ServiceAdmin' : 'OurService'));
     }
 }
