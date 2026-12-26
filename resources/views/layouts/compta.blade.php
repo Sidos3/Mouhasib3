@@ -69,5 +69,6 @@
         @endif
         @yield('content')
     </main>
+    <script src="{{ asset('js/graphes.js') }}" defer></script>
 </body>
 </html>

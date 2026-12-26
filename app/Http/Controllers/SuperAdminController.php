@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Company;
 use App\Models\User;
+use App\Support\Graphique;
 use Illuminate\Http\Request;
 
 class SuperAdminController extends Controller
@@ -34,12 +35,26 @@ class SuperAdminController extends Controller
             }))
             ->orderByDesc('id')->paginate(25)->withQueryString();
 
+        $mois = Graphique::mois(now()->subMonthsNoOverflow(11)->toDateString(), now()->toDateString());
+        $parRole = User::selectRaw('role, count(*) as n')->groupBy('role')->pluck('n', 'role');
+        $total = $parRole->sum();
+        $confirmes = User::where('is_confirmed', true)->count();
+
         return view('superadmin.dashboard.index', [
             'users' => $users,
             'q' => $q,
             'role' => $role,
             'roles' => self::ROLES,
-            'parRole' => User::selectRaw('role, count(*) as n')->groupBy('role')->pluck('n', 'role'),
+            'total' => $total,
+            'confirmes' => $confirmes,
+            'tauxConfirmes' => $total ? (int) floor($confirmes / $total * 100) : null,
+            'nouveaux' => User::where('created_at', '>=', now()->subDays(30))->count(),
+            // Ordre fixe : chaque rôle garde toujours la même couleur.
+            'partsRoles' => collect(self::ROLES)->map(fn ($nom, $cle) => ['label' => __($nom), 'valeur' => (int) ($parRole[$cle] ?? 0)])->values()->all(),
+            'mois' => $mois,
+            'inscriptions' => User::where('created_at', '>=', $mois->first())->toBase()
+                ->selectRaw('DATE(created_at) as jour, count(*) as n')->groupBy('jour')->get()
+                ->groupBy(fn ($l) => substr($l->jour, 0, 7))->map(fn ($l) => (int) $l->sum('n'))->all(),
             'entreprises' => Company::count(),
         ]);
     }

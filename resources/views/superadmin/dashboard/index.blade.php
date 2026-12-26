@@ -1,15 +1,23 @@
 @extends('layouts.compta')
 @section('title', __("Utilisateurs"))
 @section('content')
-    <div class="titre"><h1>{{ __("Utilisateurs") }}</h1></div>
-    <div class="cartes">
-        <div class="carte"><span>{{ __("Total des utilisateurs") }}</span><strong>{{ $parRole->sum() }}</strong></div>
-        <div class="carte"><span>{{ __("Entreprises") }}</span><strong>{{ $entreprises }}</strong></div>
-        <div class="carte"><span>{{ __("Administrateurs") }}</span><strong>{{ $parRole['admin'] ?? 0 }}</strong></div>
-        <div class="carte"><span>{{ __("Comptables") }}</span><strong>{{ $parRole['comptable'] ?? 0 }}</strong></div>
-        <div class="carte"><span>{{ __("Fournisseurs") }}</span><strong>{{ $parRole['fournisseur'] ?? 0 }}</strong></div>
+    <div class="hero">
+        <div><h1>{{ __("Tableau de bord") }}</h1><p>{{ __("Vue d'ensemble de tous les comptes de l'application") }}</p></div>
+        <a class="btn" href="#liste">{{ __("Voir tous les utilisateurs") }}</a>
     </div>
-    <form class="filtres" method="GET">
+    <div class="cartes">
+        <x-indicateur icone="gens" :titre="__('Total des utilisateurs')" couleur="1"><strong>{{ $total }}</strong></x-indicateur>
+        <x-indicateur icone="entreprise" :titre="__('Entreprises')" couleur="3"><strong>{{ $entreprises }}</strong></x-indicateur>
+        <x-indicateur icone="nouveau" :titre="__('Nouveaux (30 jours)')" couleur="5"><strong>{{ $nouveaux }}</strong></x-indicateur>
+        <x-indicateur icone="attente" :titre="__('Comptes non confirmés')" couleur="2"><strong>{{ $total - $confirmes }}</strong></x-indicateur>
+    </div>
+    <div class="graphes">
+        <x-colonnes :titre="__('Inscriptions par mois')" :mois="$mois" :series="[['label' => __('Inscriptions'), 'couleur' => 1, 'valeurs' => $inscriptions]]" />
+        <x-jauge :titre="__('Comptes confirmés')" :taux="$tauxConfirmes" :detail="$confirmes.' / '.$total" />
+        <div class="plein"><x-cercle :titre="__('Utilisateurs par rôle')" :parts="$partsRoles" :legende="__('Utilisateurs')" /></div>
+    </div>
+    <h2 id="liste">{{ __("Utilisateurs") }}</h2>
+    <form class="filtres" method="GET" action="#liste">
         <div><label for="q">{{ __("Nom, e-mail ou téléphone") }}</label><input type="search" id="q" name="q" value="{{ $q }}"></div>
         <div>
             <label for="role">{{ __("Rôle") }}</label>
@@ -30,10 +38,10 @@
                 <tr>
                     <td>{{ $u->username }}</td>
                     <td><bdi>{{ $u->email }}</bdi>@if ($u->phone_number)<br><bdi>{{ $u->phone_number }}</bdi>@endif</td>
-                    <td>{{ __($roles[$u->role] ?? $u->role) }}</td>
+                    <td><span class="pastille c-{{ array_search($u->role, array_keys($roles)) + 1 }}">{{ __($roles[$u->role] ?? $u->role) }}</span></td>
                     <td>
                         @if ($u->role === 'fournisseur')
-                            {{ __("Produits") }} : {{ $u->products_count }}
+                            {{ __("Nombre de produits") }} : {{ $u->products_count }}
                         @else
                             {{ $u->ownedCompanies->concat($u->managedCompanies)->pluck('company_name')->join(' · ') ?: '—' }}
                         @endif

@@ -97,6 +97,29 @@ class Comptabilite
         ];
     }
 
+    /** Produits et charges par mois (« AAAA-MM » => centimes). */
+    public function parMois(Company $company, string $du, string $au): array
+    {
+        $mois = ['produits' => [], 'charges' => []];
+        $lignes = DB::table('entries')
+            ->join('journals', 'journals.id', '=', 'entries.journal_id')
+            ->join('comptes', 'comptes.id', '=', 'entries.compte_id')
+            ->where('journals.company_id', $company->id)
+            ->whereDate('journals.date', '>=', $du)->whereDate('journals.date', '<=', $au)
+            ->whereIn('comptes.classe', [6, 7])
+            ->groupBy('journals.date', 'comptes.classe')
+            ->selectRaw('journals.date, comptes.classe, SUM(entries.debit) as debit, SUM(entries.credit) as credit')
+            ->get();
+
+        foreach ($lignes as $l) {
+            [$type, $signe] = (int) $l->classe === 7 ? ['produits', -1] : ['charges', 1];
+            $cle = substr($l->date, 0, 7);
+            $mois[$type][$cle] = ($mois[$type][$cle] ?? 0) + $signe * (self::centimes($l->debit) - self::centimes($l->credit));
+        }
+
+        return $mois;
+    }
+
     /** $du null : tout ce qui précède strictement $au. Sinon : bornes incluses. */
     private function totaux(Company $company, ?string $du, string $au): Collection
     {

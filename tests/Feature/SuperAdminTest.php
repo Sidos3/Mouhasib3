@@ -29,7 +29,7 @@ class SuperAdminTest extends TestCase
         $this->actingAs($chef);
         $this->get('/home')->assertRedirect('/superadmin/dashboard');
         $this->assertSame(['chef', 'compta', 'mourid', 'nouveau', 'patron'], $noms('/superadmin/dashboard'));
-        $this->get('/superadmin/dashboard')->assertSee('Boutique Nour')->assertSee('Produits : 1');
+        $this->get('/superadmin/dashboard')->assertSee('Boutique Nour')->assertSee('Nombre de produits : 1');
         $this->assertSame(['mourid'], $noms('/superadmin/dashboard?role=fournisseur'));
         $this->assertSame(['patron'], $noms('/superadmin/dashboard?q=PATRON@'));
         $this->assertSame([], $noms('/superadmin/dashboard?q=patron&role=comptable'));

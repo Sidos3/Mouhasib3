@@ -1,14 +1,18 @@
 @extends('layouts.compta')
 @section('title', __("Espace fournisseur"))
 @section('content')
-    <div class="titre">
-        <h1>{{ __("Espace fournisseur") }}</h1>
+    <div class="hero">
+        <div><h1>{{ __("Espace fournisseur") }}</h1><p>{{ auth()->user()->username }}</p></div>
         <a class="btn" href="{{ route('products.create') }}">{{ __("Ajouter un produit") }}</a>
     </div>
     <div class="cartes">
-        <div class="carte"><span>{{ __("Nombre de produits") }}</span><strong>{{ $nombre }}</strong></div>
-        <div class="carte"><span>{{ __("Valeur du stock (MRU)") }}</span><strong><x-montant :centimes="$valeur" zero /></strong></div>
-        <div class="carte"><span>{{ __("Produits en rupture") }}</span><strong @class(['negatif' => $ruptures > 0])>{{ $ruptures }}</strong></div>
+        <x-indicateur icone="boite" :titre="__('Nombre de produits')" couleur="1"><strong>{{ $nombre }}</strong></x-indicateur>
+        <x-indicateur icone="gain" :titre="__('Valeur du stock (MRU)')" couleur="3"><strong><x-montant :centimes="$valeur" zero /></strong></x-indicateur>
+        <x-indicateur icone="alerte" :titre="__('Produits en rupture')" couleur="4"><strong @class(['negatif' => $ruptures > 0])>{{ $ruptures }}</strong></x-indicateur>
+    </div>
+    <div class="graphes">
+        <div class="large"><x-cercle :titre="__('Valeur du stock par type')" :parts="$partsTypes" argent legende="MRU" /></div>
+        <x-jauge :titre="__('Produits disponibles')" :taux="$disponibles" :detail="($nombre - $ruptures).' / '.$nombre" />
     </div>
     <h2>{{ __("Mes produits") }}</h2>
     <div class="tableau">

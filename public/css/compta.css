@@ -61,3 +61,57 @@ tr.total td, tfoot td { font-weight: 700; background: #f8fafa; border-top: 2px s
   .bloc, .tableau, .carte { border-radius: 0; }
 }
 .entete .langue { color: #fff; font-weight: 600; }
+
+/* Tableaux de bord : couleurs vérifiées pour le daltonisme, toujours accompagnées d'un libellé */
+.c-1 { --c: #008f8a; } .c-2 { --c: #e0a100; } .c-3 { --c: #3b6fd4; } .c-4 { --c: #c2453d; } .c-5 { --c: #7a56c2; } .c-autres { --c: #8b9a9a; }
+.hero { background: linear-gradient(120deg, #005f5f, #008080 60%, #0a9a8f); color: #fff; border-radius: 18px; padding: 26px 28px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; position: relative; overflow: hidden; }
+.hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; border: 26px solid rgba(255, 255, 255, .07); pointer-events: none; }
+.hero::before { width: 220px; height: 220px; inset-inline-end: -50px; top: -90px; }
+.hero::after { width: 130px; height: 130px; inset-inline-end: 190px; bottom: -80px; }
+.hero > * { position: relative; z-index: 1; }
+.hero h1 { font-size: 27px; } .hero p { margin: 4px 0 0; }
+.hero .btn { background: var(--or); border-color: var(--or); color: #1f2d2d; font-weight: 600; }
+.hero .btn.clair { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .6); }
+.hero .btn:hover { filter: brightness(1.07); }
+.indicateur { display: flex; align-items: center; gap: 14px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0, 60, 60, .05); }
+.indicateur > div:last-child { min-width: 0; }
+.indicateur strong { font-size: 21px; overflow-wrap: anywhere; }
+.rond { flex: none; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 15%, #fff); }
+.rond svg { width: 25px; fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.graphes { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; margin-bottom: 18px; }
+.graphes > * { grid-column: span 6; margin: 0; } .graphes > .large { grid-column: span 8; } .graphes > .jauge { grid-column: span 4; } .graphes > .plein { grid-column: 1 / -1; }
+.graphe, .graphes > .bloc { border-radius: 14px; box-shadow: 0 2px 10px rgba(0, 60, 60, .05); }
+.graphe h2, .graphes h2 { font-size: 16px; }
+.graphes > div > .graphe { margin: 0; height: 100%; }
+.graphe-tete { display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.cercle-ligne { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; }
+.cercle { width: 190px; max-width: 100%; flex: none; }
+.cercle circle { fill: none; stroke-width: 24; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.cercle .piste { stroke: #e6eded; }
+.cercle .part { stroke: var(--c); transition: stroke-width .15s; animation: remplir .7s ease-out; }
+.cercle .part[data-tip]:hover, .cercle .part[data-tip]:focus { stroke-width: 30; outline: none; }
+.cercle text { text-anchor: middle; fill: var(--texte); } .cercle .centre { font-weight: 700; } .cercle .sous-centre { font-size: 13px; fill: var(--gris); }
+@keyframes remplir { from { stroke-dasharray: 0 100; } }
+.legende { list-style: none; margin: 0; padding: 0; flex: 1 1 210px; max-width: 460px; display: grid; gap: 9px; }
+.legende li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 44px; gap: 9px; align-items: center; font-size: 14px; }
+.legende i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+.legende span { overflow-wrap: anywhere; } .legende b { font-variant-numeric: tabular-nums; text-align: end; } .legende small { color: var(--gris); text-align: end; }
+.legende.en-ligne { display: flex; flex: none; gap: 16px; } .legende.en-ligne li { display: flex; }
+.jauge { text-align: center; } .jauge h2 { text-align: start; } .jauge p { margin: 8px 0 0; color: var(--gris); font-size: 14px; }
+.colonnes { display: flex; gap: 8px; }
+.axe { height: 212px; display: flex; flex-direction: column; justify-content: space-between; text-align: end; font-size: 12px; color: var(--gris); line-height: 1; margin-top: -6px; }
+.trace { flex: 1; min-width: 0; display: flex; background: linear-gradient(var(--bord) 1px, transparent 1px) 0 0 / 100% 100px no-repeat, linear-gradient(var(--bord) 1px, transparent 1px) 0 100px / 100% 100px no-repeat; }
+.mois { flex: 1; min-width: 0; text-align: center; font-size: 12px; color: var(--gris); border-radius: 6px; }
+.mois:hover, .mois:focus { background: rgba(0, 128, 128, .07); outline: none; } .mois:focus-visible { outline: 2px solid var(--or); }
+.barres { height: 201px; display: flex; align-items: flex-end; justify-content: center; gap: 2px; border-bottom: 1px solid #a9b8b8; margin-bottom: 6px; }
+.barres i { width: 34%; max-width: 20px; background: var(--c); border-radius: 4px 4px 0 0; }
+.mois .court { display: none; }
+details { margin-top: 14px; font-size: 14px; } summary { cursor: pointer; color: var(--teal-fonce); } details .tableau { margin: 10px 0 0; }
+.vide.petit { padding: 10px; margin: 0; }
+.bulle { position: fixed; z-index: 10; background: #1f2d2d; color: #fff; padding: 7px 11px; border-radius: 8px; font-size: 13px; white-space: pre-line; pointer-events: none; max-width: 260px; }
+.pastille { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; } .pastille::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.dernieres { list-style: none; margin: 0; padding: 0; } .dernieres li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--bord); } .dernieres li:last-child { border: 0; } .dernieres small { display: block; color: var(--gris); }
+@media (max-width: 860px) { .graphes > *, .graphes > .large, .graphes > .jauge { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .mois .long { display: none; } .mois .court { display: inline; } .hero { padding: 20px; } .hero h1 { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { .cercle .part { animation: none; transition: none; } }
+@media print { .hero { background: none; color: #000; padding: 0; } .hero::before, .hero::after { display: none; } .cercle, .legende i, .barres i { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
