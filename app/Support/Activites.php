@@ -14,7 +14,7 @@ class Activites
         'services' => ['Services', 'Réparation, atelier, salon…', 'outil', 5, 'user'],
         'entreprise' => ['Entreprise', 'Société commerciale ou industrielle', 'immeuble', 1, 'user'],
         'autre' => ['Autre activité', 'Tout autre commerce ou projet', 'plus', 2, 'user'],
-        'cabinet' => ['Comptable ou cabinet', 'Vous tenez les comptes de vos clients', 'calcul', 3, 'comptable'],
+        'cabinet' => ['Comptable ou cabinet', 'Trouvez des entreprises et tenez leurs comptes', 'calcul', 3, 'comptable'],
         'fournisseur' => ['Fournisseur', 'Vous présentez vos produits et votre stock', 'camion', 5, 'fournisseur'],
     ];
 

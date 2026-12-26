@@ -58,7 +58,13 @@ class LangueTest extends TestCase
         };
         $visiter(['/', '/login', '/register?activite=pharmacie', '/password/reset', '/password/reset/abc']);
         $this->actingAs($admin);
-        $visiter(['/admin/dashboard', '/journals', '/journals/create', "/journals/{$j->id}/edit", '/grand-livre', '/balance', '/compte-resultat', '/comptes', "/comptes/{$a->id}/edit", '/AdminService', '/comptable/ajouter']);
+        $visiter(['/admin/dashboard', '/journals', '/journals/create', "/journals/{$j->id}/edit", '/grand-livre', '/balance', '/compte-resultat', '/comptes', "/comptes/{$a->id}/edit", '/AdminService', '/comptable']);
+        $k = tap($u('محاسب', 'comptable')->forceFill(['is_available' => true, 'is_confirmed' => true, 'city' => 'نواكشوط', 'experience' => 3]))->save();
+        $visiter(['/comptable']);
+        \App\Models\WorkRequest::envoyer($c, $k, 'entreprise', 'مرحبا');
+        $visiter(['/comptable']);
+        $this->actingAs($k);
+        $visiter(['/travail']);
         $f = tap($u('مورد', 'fournisseur'))->save();
         $p = $f->products()->create(['product_name' => 'أرز', 'price' => 5, 'quantity' => 2]);
         $this->actingAs($f);

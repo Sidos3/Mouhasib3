@@ -82,7 +82,7 @@ class ComptabiliteTest extends TestCase
         $this->actingAs($this->user('simple', 'user'))->get('/home')->assertRedirect('/our-service');
         $this->get('/our-service')->assertOk();
         $this->get('/journals')->assertRedirect('/AdminService');
-        $this->actingAs($this->user('seul', 'comptable'))->get('/journals')->assertForbidden();
+        $this->actingAs($this->user('seul', 'comptable'))->get('/journals')->assertRedirect('/travail');
     }
 
     public function test_une_ecriture_desequilibree_est_refusee(): void

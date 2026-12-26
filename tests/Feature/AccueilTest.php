@@ -39,7 +39,7 @@ class AccueilTest extends TestCase
         $this->post('/create-company', ['company_name' => 'Chifa', 'company_address' => 'NKC'])->assertRedirect('/admin/dashboard');
         $c = Company::first();
         $this->assertSame(['pharmacie', null], [$c->activity, $c->comptable_user_id]);
-        $this->get('/admin/dashboard')->assertOk()->assertSee('Ajouter un comptable');
+        $this->get('/admin/dashboard')->assertOk()->assertSee('Trouver un comptable');
         $this->post('/comptable/ajouter', ['email' => 'c@example.com', 'fullname' => 'compta', 'phone_number' => '9'])->assertRedirect('/admin/dashboard');
         $this->assertSame('compta', $c->refresh()->comptable->username);
         $this->post('/comptable/ajouter', ['email' => 'd@example.com', 'fullname' => 'autre', 'phone_number' => '8'])->assertForbidden();

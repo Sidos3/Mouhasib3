@@ -18,6 +18,7 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'username',  'email', 'password', 'phone_number', 'confirmation_token', 'role', 'activity',
+        'is_available', 'city', 'experience', 'bio',
     ];
 
 
@@ -39,6 +40,8 @@ class User extends Authenticatable
      */
     protected $casts = [
         'is_confirmed' => 'boolean',
+        'is_available' => 'boolean',
+        'experience' => 'integer',
     ];
 
     // Overriding the notification method for email verification
@@ -76,6 +79,12 @@ class User extends Authenticatable
             'fournisseur' => 'supplier.dashboard',
             'superadmin' => 'superadmin.dashboard',
         ][$this->role] ?? null;
+    }
+
+    /** Offres de travail auxquelles le comptable n'a pas encore répondu. */
+    public function offresEnAttente(): int
+    {
+        return WorkRequest::where('comptable_user_id', $this->id)->where('status', 'pending')->where('sender', 'entreprise')->count();
     }
 
     /** Entreprises dont l'utilisateur est propriétaire ou comptable. */

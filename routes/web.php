@@ -15,6 +15,7 @@ use App\Http\Controllers\JournalController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SuperAdminController;
+use App\Http\Controllers\TravailController;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
 
@@ -58,6 +59,14 @@ Route::middleware('auth')->group(function () {
         Route::resource('products', ProductController::class)->except(['index', 'show'])->whereNumber('product');
     });
 
+    // Comptables à la recherche d'entreprises
+    Route::middleware('comptable')->group(function () {
+        Route::get('/travail', [TravailController::class, 'index'])->name('travail.index');
+        Route::put('/travail/profil', [TravailController::class, 'profil'])->name('travail.profil');
+        Route::post('/travail/entreprises/{company}', [TravailController::class, 'postuler'])->whereNumber('company')->name('travail.postuler');
+        Route::post('/travail/offres/{demande}', [TravailController::class, 'repondreOffre'])->whereNumber('demande')->name('travail.repondre');
+    });
+
     // Entreprises
     Route::post('/create-company', [CompanyController::class, 'createCompany'])->name('create.company');
     Route::post('/companies/{company}/switch', [CompanyController::class, 'switch'])->whereNumber('company')->name('companies.switch');
@@ -69,8 +78,12 @@ Route::middleware('auth')->group(function () {
     Route::middleware('company')->group(function () {
         Route::get('/admin/dashboard', [ComptableController::class, 'dashboard'])->middleware('admin')->name('admin.dashboard');
         Route::middleware('admin')->group(function () {
-            Route::get('/comptable/ajouter', [CompanyController::class, 'comptableForm'])->name('company.comptable.create');
+            Route::get('/comptable', [TravailController::class, 'entreprise'])->name('company.comptable');
+            Route::delete('/comptable', [TravailController::class, 'retirer'])->name('company.comptable.retirer');
             Route::post('/comptable/ajouter', [CompanyController::class, 'storeComptable'])->name('company.comptable.store');
+            Route::put('/comptable/recherche', [TravailController::class, 'recherche'])->name('company.comptable.recherche');
+            Route::post('/comptable/offres/{comptable}', [TravailController::class, 'proposer'])->whereNumber('comptable')->name('company.comptable.proposer');
+            Route::post('/comptable/candidatures/{demande}', [TravailController::class, 'repondreCandidature'])->whereNumber('demande')->name('company.comptable.repondre');
         });
         Route::get('/comptable/dashboard', [ComptableController::class, 'dashboard'])->middleware('comptable')->name('comptable.dashboard');
 

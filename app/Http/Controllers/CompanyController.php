@@ -53,12 +53,7 @@ class CompanyController extends Controller
         return $comptable && ! $existant ? $this->inviter($comptable, $company, $reponse) : $reponse;
     }
 
-    /** Formulaire d'ajout d'un comptable à l'entreprise active, si elle n'en a pas. */
-    public function comptableForm(Request $request)
-    {
-        return $this->company($request)->comptable_user_id ? redirect()->route('admin.dashboard') : view('admin.comptable');
-    }
-
+    /** Invite par e-mail le comptable de l'entreprise active. */
     public function storeComptable(Request $request)
     {
         $company = $this->company($request);
@@ -68,7 +63,7 @@ class CompanyController extends Controller
         $existant = $this->validerComptable($request);
         $comptable = DB::transaction(function () use ($request, $company, $existant) {
             $comptable = $existant ?? $this->creerComptable($request);
-            $company->update(['comptable_user_id' => $comptable->id]);
+            $company->affecter($comptable);
 
             return $comptable;
         });

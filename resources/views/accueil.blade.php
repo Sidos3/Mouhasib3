@@ -71,7 +71,7 @@
                 @foreach ([
                     ['graphe', 1, "Vos bénéfices d'un coup d'œil", 'Des graphiques clairs : ventes, dépenses, bénéfice et trésorerie.'],
                     ['livre', 3, 'Une comptabilité complète', 'Journal, grand livre, balance et compte de résultat, calculés automatiquement.'],
-                    ['gens', 5, 'Vous et votre comptable', 'Invitez votre comptable : il travaille sur les mêmes chiffres que vous.'],
+                    ['gens', 5, 'Trouvez un comptable', 'Invitez le vôtre, ou choisissez parmi ceux qui cherchent du travail.'],
                     ['immeuble', 1, 'Plusieurs entreprises', 'Gérez-les avec un seul compte. Les données de chacune restent séparées.'],
                     ['langue', 2, 'Arabe et français', "Changez de langue quand vous voulez, sur toutes les pages."],
                     ['camion', 4, 'Un espace fournisseur', 'Produits, prix, quantités et valeur du stock.'],

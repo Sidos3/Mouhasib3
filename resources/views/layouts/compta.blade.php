@@ -48,6 +48,22 @@
                     ] as $route => [$texte, $motif])
                         <a href="{{ route($route) }}" @class(['actif' => request()->routeIs($motif)])>{{ __($texte) }}</a>
                     @endforeach
+                    @if (auth()->user()->role === 'admin')
+                        @php($n = $currentCompany->comptable_user_id ? 0 : $currentCompany->workRequests()->where('status', 'pending')->where('sender', 'comptable')->count())
+                        <a href="{{ route('company.comptable') }}" @class(['actif' => request()->routeIs('company.comptable')])>{{ __("Comptable") }} @if ($n)<span class="compteur">{{ $n }}</span>@endif</a>
+                    @else
+                        @php($n = auth()->user()->offresEnAttente())
+                        <a href="{{ route('travail.index') }}">{{ __("Trouver du travail") }} @if ($n)<span class="compteur">{{ $n }}</span>@endif</a>
+                    @endif
+                </nav>
+            </div>
+        @elseif (auth()->user()->role === 'comptable')
+            <div class="menu">
+                <nav aria-label="{{ __("Travail") }}">
+                    @if (auth()->user()->managedCompanies()->exists())
+                        <a href="{{ route('comptable.dashboard') }}">{{ __("Mes entreprises") }}</a>
+                    @endif
+                    <a class="actif" href="{{ route('travail.index') }}">{{ __("Trouver du travail") }}</a>
                 </nav>
             </div>
         @elseif (auth()->user()->role === 'fournisseur')

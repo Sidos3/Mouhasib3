@@ -27,7 +27,10 @@ class Company extends Model
         'company_name',
         'company_address',
         'activity',
+        'seeks_accountant',
     ];
+
+    protected $casts = ['seeks_accountant' => 'boolean'];
 
     /**
      * Define the relationship with the admin user.
@@ -52,6 +55,18 @@ class Company extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'admin_user_id');
+    }
+
+    public function workRequests()
+    {
+        return $this->hasMany(WorkRequest::class);
+    }
+
+    /** Donne l'accès au comptable et clôt les autres demandes en attente. */
+    public function affecter(User $comptable): void
+    {
+        $this->update(['comptable_user_id' => $comptable->id, 'seeks_accountant' => false]);
+        $this->workRequests()->where('status', 'pending')->update(['status' => 'closed']);
     }
 
     public function comptes()
