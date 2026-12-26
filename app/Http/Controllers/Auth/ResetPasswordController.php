@@ -44,12 +44,15 @@ class ResetPasswordController extends Controller
                 $user->forceFill([
                     'password' => Hash::make($password),
                     'remember_token' => Str::random(60),
+                    // Le lien reçu par e-mail prouve que l'adresse est valide.
+                    'is_confirmed' => true,
+                    'confirmation_token' => null,
                 ])->save();
             }
         );
 
         return $status === Password::PASSWORD_RESET
-            ? redirect()->route('login')->with('status', __($status))
+            ? redirect()->route('login')->with('success', __($status))
             : back()->withErrors(['email' => [__($status)]]);
     }
 }

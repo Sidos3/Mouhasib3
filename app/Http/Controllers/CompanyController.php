@@ -2,89 +2,95 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Mail\ComptableRegistered;
 use App\Models\Company;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
-use App\Mail\ComptableRegistered;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-
-namespace App\Http\Controllers;
-
-use App\Models\User;
-use App\Models\Company;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
-use App\Mail\ComptableRegistered;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-
-use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 class CompanyController extends Controller
 {
+    /**
+     * Crée une entreprise et lui affecte un comptable.
+     * Un comptable déjà inscrit est simplement rattaché : il peut gérer plusieurs entreprises.
+     */
     public function createCompany(Request $request)
     {
-        // Validate the request data
+        $user = $request->user();
+        abort_unless(in_array($user->role, ['user', 'admin']), 403);
+
         $request->validate([
-            'fullname' => 'required|string|max:255|unique:users,username',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
             'company_name' => 'required|string|max:255',
             'company_address' => 'required|string|max:255',
-            'phone_number' => 'required|string|max:20|unique:users,phone_number',
+            'email' => 'required|string|email|max:255',
         ]);
 
-        // Generate a confirmation token
-        $confirmationToken = Str::random(60);
+        $comptable = User::where('email', $request->email)->first();
+        if ($comptable && $comptable->role !== 'comptable') {
+            throw ValidationException::withMessages([
+                'email' => __("Cette adresse ne peut pas être utilisée pour un comptable."),
+            ]);
+        }
 
-        // Create the comptable (User)
-        $comptable = User::create([
-            'username' => $request->fullname,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => 'comptable', // Ensure the role is set to 'comptable'
-            'phone_number' => $request->phone_number,
-            'confirmation_token' => $confirmationToken,
-        ]);
+        if (! $comptable) {
+            $request->validate([
+                'fullname' => 'required|string|max:255|unique:users,username',
+                'phone_number' => 'required|string|max:20|unique:users,phone_number',
+            ]);
+        }
 
-        // Log role after creation
-        Log::info('Comptable role after creation: ' . $comptable->role);
+        $nouveau = ! $comptable;
+        $company = DB::transaction(function () use ($request, $user, &$comptable) {
+            // Mot de passe aléatoire : seul le comptable choisit le sien, par e-mail.
+            $comptable ??= User::create([
+                'username' => $request->fullname,
+                'email' => $request->email,
+                'phone_number' => $request->phone_number,
+                'password' => Hash::make(Str::random(40)),
+                'role' => 'comptable',
+            ]);
 
-        // Generate a confirmation URL
-        $confirmationUrl = route('confirmation.route', ['token' => $confirmationToken]);
+            $company = Company::create([
+                'company_name' => $request->company_name,
+                'company_address' => $request->company_address,
+                'admin_user_id' => $user->id,
+                'comptable_user_id' => $comptable->id,
+            ]);
 
-        // Send confirmation email
-        Mail::to($comptable->email)->send(new ComptableRegistered($request->fullname, $confirmationUrl, $request->company_name));
+            $user->update(['role' => 'admin']);
 
-        // Create the company
-        $company = new Company();
-        $company->company_name = $request->input('company_name');
-        $company->company_address = $request->input('company_address');
-        $company->admin_user_id = Auth::id();
-        $company->comptable_user_id = $comptable->id;
-        $company->save();
+            return $company;
+        });
 
-        /** @var User $user */
-        $user = Auth::user();
+        $request->session()->put('company_id', $company->id);
+        $reponse = redirect()->route('admin.dashboard')->with('success', __('Entreprise créée.'));
 
-        // Update the user's role to admin
-        $user->role = 'admin';
-        $user->save();
+        if ($nouveau) {
+            try {
+                $url = route('password.reset', [
+                    'token' => Password::createToken($comptable),
+                    'email' => $comptable->email,
+                ]);
+                Mail::to($comptable->email)->send(new ComptableRegistered($comptable->username, $url, $company->company_name));
+            } catch (\Throwable $e) {
+                report($e);
+                $reponse->with('error', __("L'e-mail d'invitation n'a pas pu être envoyé. Le comptable peut utiliser « Mot de passe oublié »."));
+            }
+        }
 
-        // Log role after update
-        Log::info('Admin role after update: ' . $user->role);
+        return $reponse;
+    }
 
-        // Log out the user
-        Auth::logout();
+    public function switch(Request $request, int $company)
+    {
+        $company = $request->user()->accessibleCompanies()->findOrFail($company);
+        $request->session()->put('company_id', $company->id);
 
-        // Flush the session data
-        $request->session()->flush();
-
-        // Redirect or return a response as needed
-        return redirect('/')->with('status', 'Company created successfully and you are now an admin.');
+        return redirect()->route('home');
     }
 }

@@ -4,25 +4,25 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateJournalsTable extends Migration
+// Une ligne = une écriture (l'en-tête). Ses montants sont dans "entries".
+return new class extends Migration
 {
-    public function up()
+    public function up(): void
     {
         Schema::create('journals', function (Blueprint $table) {
             $table->id();
-            $table->date('Date');
-            $table->string('Numero_de_Compte');
-            $table->foreign('Numero_de_Compte')->references('Numero_de_Compte')->on('comptes');
-            $table->string('Libelle');
-            $table->decimal('Montant_Debit', 15, 2)->nullable();
-            $table->decimal('Montant_Credit', 15, 2)->nullable();
-            $table->string('Code_Journal');
+            $table->foreignId('company_id')->constrained('mouhasibe_companies')->cascadeOnDelete();
+            $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->date('date');
+            $table->string('libelle');
+            $table->string('code_journal', 20);
             $table->timestamps();
+            $table->index(['company_id', 'date']);
         });
     }
 
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('journals');
     }
-}
+};

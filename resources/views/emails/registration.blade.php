@@ -1,25 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تأكيد البريد الإلكتروني</title>
-</head>
-<body>
-    <p>مرحبًا {{ $details['username'] }},</p>
-
-    @if (isset($details['confirmation_url']))
-    <p>
-        نتمنى لك حظا سعيدا لقد تم تسجيلك في تطبيقنا المحاسب
-    </p>
-        <p>. يرجى النقر على الرابط التالي لتأكيد عنوان بريدك الإلكتروني:</p>
-        <p><a href="{{ $details['confirmation_url'] }}">{{ $details['confirmation_url'] }}</a></p>
-    @elseif (isset($details['confirmation_code']))
-        <p>شكرًا لتسجيلك. يرجى استخدام الرمز التالي لتأكيد رقم هاتفك:</p>
-        <p>{{ $details['confirmation_code'] }}</p>
-    @endif
-
-    <p>إذا لم تكن طلبت ذلك، يمكنك تجاهل هذه الرسالة بأمان.</p>
-    <p>مع التحية،<br> فريق التطبيق الخاص بك</p>
+<html>
+<head><meta charset="UTF-8"><title>Mouhasib</title></head>
+<body style="font-family: Arial, sans-serif; color: #1f2d2d">
+    <div dir="rtl" lang="ar">
+        <p>مرحبًا {{ $details['username'] }}،</p>
+        <p>تم تسجيلك في تطبيق المحاسب. أكّد بريدك الإلكتروني عبر الرابط التالي. إذا لم تطلب ذلك، فتجاهل هذه الرسالة.</p>
+        <p><a href="{{ $details['confirmation_url'] }}">تأكيد البريد الإلكتروني</a></p>
+    </div>
+    <hr>
+    <div dir="ltr" lang="fr">
+        <p>Bonjour {{ $details['username'] }},</p>
+        <p>Votre inscription à Mouhasib est enregistrée. Confirmez votre adresse avec le lien ci-dessous. Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.</p>
+        <p><a href="{{ $details['confirmation_url'] }}">Confirmer mon adresse</a></p>
+    </div>
 </body>
 </html>

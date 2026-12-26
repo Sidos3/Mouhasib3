@@ -52,4 +52,14 @@ class Company extends Model
     {
         return $this->belongsTo(User::class, 'admin_user_id');
     }
+
+    public function comptes()
+    {
+        return $this->hasMany(Compte::class);
+    }
+
+    public function journals()
+    {
+        return $this->hasMany(Journal::class);
+    }
 }

@@ -16,10 +16,20 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
-        $credentials = $request->only('username', 'password');
+        $credentials = $request->validate([
+            'username' => 'required|string',
+            'password' => 'required|string',
+        ]);
 
-        if (Auth::attempt($credentials)) {
-            // Authentication passed...
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            if (! Auth::user()->is_confirmed) {
+                Auth::logout();
+
+                return redirect()->back()
+                    ->withInput($request->only('username'))
+                    ->withErrors(['username' => __('Confirmez votre adresse e-mail avant de vous connecter.')]);
+            }
+
             return redirect()->intended('/home'); // Redirect to the intended page after successful login
         } else {
             return $this->sendFailedLoginResponse($request);

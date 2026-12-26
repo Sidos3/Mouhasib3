@@ -10,7 +10,7 @@ class CreateMouhasibeCompaniesTable extends Migration
     {
         Schema::create('mouhasibe_companies', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('admin_user_id')->constrained('users')->default(404);
+            $table->foreignId('admin_user_id')->constrained('users');
             $table->foreignId('comptable_user_id')->nullable()->constrained('users');
             $table->string('company_name');
             $table->string('company_address')->nullable();

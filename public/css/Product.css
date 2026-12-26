@@ -3,7 +3,6 @@
   body {
       font-family: Arial, sans-serif;
       background-color: teal;
-      direction: ltr;
   }
 
   .container {
@@ -67,7 +66,7 @@
       margin-bottom: 10px;
       border: 1px solid #ccc;
       border-radius: 5px;
-      text-align: right;
+      text-align: start;
   }
 
   button {
@@ -112,3 +111,4 @@
     transform: scale(1.05); /* Augmente légèrement la taille au survol */
     transition: transform 0.2s, background-color 0.2s; /* Ajoute une transition douce */
   }
+input { box-sizing: border-box; }

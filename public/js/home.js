@@ -18,9 +18,9 @@ document.addEventListener('DOMContentLoaded', function () {
         dialog.className = 'confirmation-dialog';
         dialog.innerHTML = `
         <i class="fas fa-sign-out-alt fa-2x"></i>
-            <div>Êtes-vous sûr de vouloir vous déconnecter ?</div>
-            <button class="btn btn-confirm">Oui</button>
-            <button class="btn btn-cancel">Annuler</button>
+            <div>${window.textes.question}</div>
+            <button class="btn btn-confirm">${window.textes.oui}</button>
+            <button class="btn btn-cancel">${window.textes.annuler}</button>
         `;
   
         document.body.appendChild(dialog);

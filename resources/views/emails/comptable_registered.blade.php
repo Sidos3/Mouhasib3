@@ -1,21 +1,17 @@
 <!DOCTYPE html>
-<html lang="ar">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تم تسجيل المحاسب</title>
-</head>
-<body>
-    <!-- Add your logo here -->
-    <div style="text-align: center;">
-        <img src="{{ asset('images/logo.jpeg') }}" alt="Logo" style="width: 150px; height: auto;">
+<html>
+<head><meta charset="UTF-8"><title>Mouhasib</title></head>
+<body style="font-family: Arial, sans-serif; color: #1f2d2d">
+    <div dir="rtl" lang="ar">
+        <p>مرحبًا {{ $fullname }}،</p>
+        <p>تمت إضافتك كمحاسب لشركة {{ $companyName }}. اختر كلمة المرور عبر الرابط التالي، ثم سجّل الدخول باسم المستخدم: <strong>{{ $fullname }}</strong>. إذا انتهت صلاحية الرابط، فاستخدم «نسيت كلمة المرور» في صفحة الدخول.</p>
+        <p><a href="{{ $confirmationUrl }}">اختيار كلمة المرور</a></p>
     </div>
-
-    <h1>مرحبًا {{ $fullname }}،</h1>
-    <p>تم تسجيلك كمحاسب في تطبيق المحاسب.</p>
-    <p>يرجى تسجيل الدخول للمتابعة.</p>
-    <p>يرجى تأكيد بريدك الإلكتروني من خلال النقر على الرابط التالي:</p>
-    <p><a href="{{ $confirmationUrl }}">تأكيد البريد الإلكتروني</a></p>
+    <hr>
+    <div dir="ltr" lang="fr">
+        <p>Bonjour {{ $fullname }},</p>
+        <p>Vous êtes désormais le comptable de {{ $companyName }}. Choisissez votre mot de passe avec le lien ci-dessous, puis connectez-vous avec le nom d'utilisateur <strong>{{ $fullname }}</strong>. Si le lien a expiré, utilisez « Mot de passe oublié » sur la page de connexion.</p>
+        <p><a href="{{ $confirmationUrl }}">Choisir mon mot de passe</a></p>
+    </div>
 </body>
 </html>
-

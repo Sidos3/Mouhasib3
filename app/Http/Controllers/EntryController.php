@@ -2,21 +2,16 @@
 
 namespace App\Http\Controllers;
 
-
-
-use App\Models\Entry;
+use App\Services\Comptabilite;
 use Illuminate\Http\Request;
-
-namespace App\Http\Controllers;
-
-use App\Models\Entry;
-
 
 class EntryController extends Controller
 {
-    public function index()
+    public function index(Request $request, Comptabilite $comptabilite)
     {
-        $entries = Entry::with('compte')->get()->groupBy('compte_id');
-        return view('comptable.grand-livre.index', compact('entries'));
+        [$du, $au] = $this->periode($request);
+        $lignes = $comptabilite->grandLivre($this->company($request), $du, $au);
+
+        return view('comptable.grand-livre.index', compact('lignes', 'du', 'au'));
     }
 }

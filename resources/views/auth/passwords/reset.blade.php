@@ -19,7 +19,7 @@
                         <div class="input-group-prepend">
                             <span class="input-group-text"><i class="fas fa-envelope"></i></span>
                         </div>
-                        <input id="email" type="email" name="email" class="form-control input_user @error('email') is-invalid @enderror" value="{{ $email ?? old('email') }}" required autocomplete="email" placeholder="البريد الإلكتروني">
+                        <input id="email" type="email" name="email" class="form-control input_user @error('email') is-invalid @enderror" value="{{ $email ?? old('email') }}" required autocomplete="email" placeholder="{{ __("Adresse e-mail") }}">
                         @error('email')
                             <span class="invalid-feedback" role="alert">
                                 <strong>{{ $message }}</strong>
@@ -31,7 +31,7 @@
                         <div class="input-group-prepend">
                             <span class="input-group-text"><i class="fas fa-lock"></i></span>
                         </div>
-                        <input id="password" type="password" name="password" class="form-control @error('password') is-invalid @enderror" required autocomplete="new-password" placeholder="كلمة المرور">
+                        <input id="password" type="password" name="password" class="form-control @error('password') is-invalid @enderror" required autocomplete="new-password" placeholder="{{ __("Nouveau mot de passe") }}">
                         @error('password')
                             <span class="invalid-feedback" role="alert">
                                 <strong>{{ $message }}</strong>
@@ -43,20 +43,20 @@
                         <div class="input-group-prepend">
                             <span class="input-group-text"><i class="fas fa-lock"></i></span>
                         </div>
-                        <input id="password-confirm" type="password" name="password_confirmation" class="form-control" required autocomplete="new-password" placeholder="تأكيد كلمة المرور">
+                        <input id="password-confirm" type="password" name="password_confirmation" class="form-control" required autocomplete="new-password" placeholder="{{ __("Confirmer le mot de passe") }}">
                     </div>
 
                     <div class="d-flex justify-content-center mt-3 forget_container">
-                        <button type="submit" class="btn forget_btn">استعادة كلمة المرور</button>
+                        <button type="submit" class="btn forget_btn">{{ __("Enregistrer") }}</button>
                     </div>
                 </form>
             </div>
             <div class="mt-4">
-                <div class="d-flex justify-content-center links">
-                    <a href="{{ route('login') }}">تسجيل الدخول</a>
+                <div class="d-flex flex-wrap justify-content-center links">
+                    <a href="{{ route('login') }}">{{ __("Se connecter") }}</a>
                 </div>
-                <div class="d-flex justify-content-center links">
-                    ليس لديك حساب؟ <a href="{{ route('register') }}" class="ml-2">إنشاء حساب</a>
+                <div class="d-flex flex-wrap justify-content-center links">
+                    <span>{{ __("Vous n'avez pas de compte ?") }}</span> <a href="{{ route('register') }}" class="mx-2">{{ __("Créer un compte") }}</a>
                 </div>
             </div>
         </div>

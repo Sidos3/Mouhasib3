@@ -5,11 +5,29 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/** Une écriture comptable : un en-tête et au moins deux lignes équilibrées. */
 class Journal extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'Date', 'Numero_de_Compte', 'Libelle', 'Montant_Debit', 'Montant_Credit', 'Code_Journal'
+    public const CODES = [
+        'Achat' => 'Achat',
+        'Vente' => 'Vente',
+        'General' => 'Général',
+        'Banque' => 'Banque',
     ];
+
+    protected $fillable = ['date', 'libelle', 'code_journal', 'user_id'];
+
+    protected $casts = ['date' => 'date:Y-m-d'];
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function entries()
+    {
+        return $this->hasMany(Entry::class);
+    }
 }

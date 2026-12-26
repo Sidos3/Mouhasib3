@@ -1,27 +1,23 @@
 <?php
 
-
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/** Une ligne d'écriture : un compte, au débit ou au crédit. */
 class Entry extends Model
 {
-    protected $fillable = [
-        'date', 'libelle', 'montant_debit', 'montant_credit', 'compte_id'
-    ];
+    protected $fillable = ['compte_id', 'debit', 'credit'];
 
+    protected $casts = ['debit' => 'decimal:2', 'credit' => 'decimal:2'];
 
-    public function entries()
+    public function journal()
     {
-        return $this->hasMany(Entry::class)->where('date', '>=', now()->subDays(7));
+        return $this->belongsTo(Journal::class);
     }
-
-
 
     public function compte()
     {
-        return $this->belongsTo(Compte::class, 'compte_id');
+        return $this->belongsTo(Compte::class);
     }
 }

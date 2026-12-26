@@ -19,7 +19,8 @@ class RegistrationMail extends Mailable
 
     public function build()
     {
-        return $this->markdown('emails.registration')
+        return $this->subject('تأكيد البريد · Confirmation de votre adresse')
+            ->view('emails.registration')
             ->with('details', $this->details);
     }
 }

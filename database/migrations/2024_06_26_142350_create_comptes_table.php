@@ -6,24 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('comptes', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('company_id')->constrained('mouhasibe_companies')->cascadeOnDelete();
+            $table->string('numero_compte', 20);
             $table->string('nom');
-            $table->string('type');
-            $table->string('classe');
-            $table->string('numero_compte')->unique();
+            $table->string('type', 50);
+            $table->unsignedTinyInteger('classe');
             $table->timestamps();
+            $table->unique(['company_id', 'numero_compte']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('comptes');

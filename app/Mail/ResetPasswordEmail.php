@@ -29,8 +29,8 @@ class ResetPasswordEmail extends Mailable
      */
     public function build()
     {
-        return $this->subject('Reset Password Notification')
-            ->view('vendor.mail.html.reset-password')
+        return $this->subject('كلمة المرور · Mot de passe')
+            ->view('emails.reset-password')
             ->with(['url' => $this->url]);
     }
 }

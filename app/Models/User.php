@@ -29,6 +29,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'confirmation_token',
     ];
 
     /**
@@ -37,7 +38,7 @@ class User extends Authenticatable
      * @var array
      */
     protected $casts = [
-        'email_verified_at' => 'datetime',
+        'is_confirmed' => 'boolean',
     ];
 
     // Overriding the notification method for email verification
@@ -51,8 +52,12 @@ class User extends Authenticatable
         return $this->hasOne(Company::class, 'admin_user_id');
     }
 
-    public function showComptableInformation($userId)
+    /** Entreprises dont l'utilisateur est propriétaire ou comptable. */
+    public function accessibleCompanies()
     {
-        return $this->hasOne(Company::class, 'comptable_user_id');
+        return Company::where(function ($query) {
+            $query->where('admin_user_id', $this->id)
+                ->orWhere('comptable_user_id', $this->id);
+        })->orderBy('company_name');
     }
 }

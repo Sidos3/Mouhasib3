@@ -33,7 +33,7 @@ class ComptableRegistered extends Mailable
      */
     public function build()
     {
-        return $this->view('emails.comptable_registered')
+        return $this->subject('دعوة إلى المحاسب · Invitation à Mouhasib')->view('emails.comptable_registered')
             ->with([
                 'fullname' => $this->fullname,
                 'confirmationUrl' => $this->confirmationUrl,

@@ -23,6 +23,6 @@ class ProductController extends Controller
         $product->save();
 
         // Redirect back with success message
-        return redirect()->back()->with('success', 'تمت إضافة المنتج بنجاح.');
+        return redirect()->back()->with('success', __('Produit ajouté.'));
     }
 }
