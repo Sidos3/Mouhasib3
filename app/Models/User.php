@@ -39,7 +39,6 @@ class User extends Authenticatable
      */
     protected $casts = [
         'is_confirmed' => 'boolean',
-        'is_supplier' => 'boolean',
     ];
 
     // Overriding the notification method for email verification
@@ -58,18 +57,15 @@ class User extends Authenticatable
         return $this->hasMany(Product::class, 'fournisseur_user_id');
     }
 
-    /** Tableau de bord de l'entreprise, ou null si l'utilisateur n'en a pas. */
-    public function companyDashboard(): ?string
+    /** Route du tableau de bord selon le rôle, ou null si le rôle n'est pas encore choisi. */
+    public function dashboardRoute(): ?string
     {
-        return ['admin' => 'admin.dashboard', 'comptable' => 'comptable.dashboard'][$this->role] ?? null;
-    }
-
-    /** Retient le dernier espace ouvert, pour y revenir à la prochaine connexion. */
-    public function rememberSpace(string $espace): void
-    {
-        if ($this->last_space !== $espace) {
-            $this->forceFill(['last_space' => $espace])->save();
-        }
+        return [
+            'admin' => 'admin.dashboard',
+            'comptable' => 'comptable.dashboard',
+            'fournisseur' => 'supplier.dashboard',
+            'superadmin' => 'superadmin.dashboard',
+        ][$this->role] ?? null;
     }
 
     /** Entreprises dont l'utilisateur est propriétaire ou comptable. */

@@ -13,7 +13,8 @@
         <img src="{{ asset('images/logo.jpeg') }}" alt="Logo">
         <h1>{{ __("Êtes-vous ?") }}</h1>
         <div class="user-types">
-            <form method="POST" action="{{ route('supplier.activate') }}" style="display: contents">
+            <form method="POST" action="{{ route('supplier.activate') }}" style="display: contents"
+                onsubmit="return confirm(@js(__('Un compte fournisseur gère des produits et ne peut pas créer d\'entreprise. Continuer ?')))">
                 @csrf
                 <button class="user-type fournisseur" style="border: 0; font-family: inherit">
                     <i class="fas fa-truck icon"></i>

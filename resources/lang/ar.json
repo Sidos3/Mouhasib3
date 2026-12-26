@@ -186,8 +186,6 @@
     "Tableau de bord du super administrateur": "لوحة المدير العام",
     "Bienvenue sur votre tableau de bord.": "مرحبًا بك في لوحة التحكم.",
     "Espace fournisseur": "مساحة المورّد",
-    "Espace entreprise": "مساحة الشركة",
-    "Devenir fournisseur": "التسجيل كمورّد",
     "Mes produits": "منتجاتي",
     "Nombre de produits": "عدد المنتجات",
     "Valeur du stock (MRU)": "قيمة المخزون (MRU)",
@@ -198,5 +196,6 @@
     "Aucun produit. Ajoutez le premier.": "لا توجد منتجات. أضف أول منتج.",
     "Modifier le produit": "تعديل المنتج",
     "Produit modifié.": "تم تعديل المنتج.",
-    "Produit supprimé.": "تم حذف المنتج."
+    "Produit supprimé.": "تم حذف المنتج.",
+    "Un compte fournisseur gère des produits et ne peut pas créer d'entreprise. Continuer ?": "حساب المورّد يدير المنتجات ولا يمكنه إنشاء شركة. هل تريد المتابعة؟"
 }

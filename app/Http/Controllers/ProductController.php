@@ -8,11 +8,11 @@ use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
 {
-    /** Active l'espace fournisseur sur le compte connecté. */
+    /** Choix définitif du rôle fournisseur, possible seulement si aucun rôle n'est encore choisi. */
     public function activate(Request $request)
     {
-        abort_unless(in_array($request->user()->role, ['user', 'admin']), 403);
-        $request->user()->forceFill(['is_supplier' => true])->save();
+        abort_unless($request->user()->role === 'user', 403);
+        $request->user()->update(['role' => 'fournisseur']);
 
         return redirect()->route('supplier.dashboard');
     }

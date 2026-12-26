@@ -12,7 +12,7 @@
         <div class="entete-ligne">
             <img src="{{ asset('images/logo.jpeg') }}" alt="">
             <a class="marque" href="{{ route('home') }}">Mouhasib</a>
-            @if (($espace ?? null) === 'entreprise')
+            @if (isset($currentCompany))
                 @if ($accessibleCompanies->count() > 1)
                     <form id="choix-entreprise" method="POST">
                         @csrf
@@ -27,15 +27,6 @@
                 @endif
             @endif
             <div class="droite">
-                @if (($espace ?? null) === 'entreprise' && auth()->user()->is_supplier)
-                    <a class="btn clair petit" href="{{ route('supplier.dashboard') }}">{{ __("Espace fournisseur") }}</a>
-                @elseif (($espace ?? null) === 'fournisseur')
-                    @if (auth()->user()->companyDashboard())
-                        <a class="btn clair petit" href="{{ route(auth()->user()->companyDashboard()) }}">{{ __("Espace entreprise") }}</a>
-                    @else
-                        <a class="btn clair petit" href="{{ route('ServiceAdmin') }}">{{ __("Créer une entreprise") }}</a>
-                    @endif
-                @endif
                 <x-langue />
                 <span>{{ auth()->user()->username }}</span>
                 <form action="{{ route('logout') }}" method="POST">
@@ -44,11 +35,11 @@
                 </form>
             </div>
         </div>
-        @if (($espace ?? null) === 'entreprise')
+        @if (isset($currentCompany))
             <div class="menu">
                 <nav aria-label="{{ __("Comptabilité") }}">
                     @foreach ([
-                        auth()->user()->companyDashboard() => ['Tableau de bord', '*.dashboard'],
+                        auth()->user()->dashboardRoute() => ['Tableau de bord', '*.dashboard'],
                         'journals.index' => ['Journal', 'journals.*'],
                         'grand-livre.index' => ['Grand livre', 'grand-livre.*'],
                         'balance.index' => ['Balance', 'balance.*'],
@@ -59,7 +50,7 @@
                     @endforeach
                 </nav>
             </div>
-        @elseif (($espace ?? null) === 'fournisseur')
+        @elseif (auth()->user()->role === 'fournisseur')
             <div class="menu">
                 <nav aria-label="{{ __("Espace fournisseur") }}">
                     <a href="{{ route('supplier.dashboard') }}" @class(['actif' => request()->routeIs('supplier.dashboard')])>{{ __("Mes produits") }}</a>

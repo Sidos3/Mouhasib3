@@ -15,10 +15,10 @@ class FournisseurTest extends TestCase
 
     private const RIZ = ['product_name' => 'Riz', 'product_type' => 'Alimentation', 'price' => '100.50', 'quantity' => 3];
 
-    private function user(string $nom, string $role = 'user', bool $fournisseur = false): User
+    private function user(string $nom, string $role = 'user'): User
     {
         $u = User::create(['username' => $nom, 'email' => "$nom@example.com", 'password' => Hash::make('password'), 'role' => $role]);
-        $u->forceFill(['is_confirmed' => true, 'is_supplier' => $fournisseur])->save();
+        $u->forceFill(['is_confirmed' => true])->save();
 
         return $u;
     }
@@ -45,22 +45,32 @@ class FournisseurTest extends TestCase
         $this->connexion('ali')->assertRedirect('/fournisseur/dashboard');
     }
 
-    public function test_avec_deux_espaces_on_revient_au_dernier_utilise(): void
+    public function test_un_fournisseur_ne_peut_pas_creer_d_entreprise(): void
     {
-        $u = $this->user('ali', 'admin', true);
-        Company::create(['company_name' => 'A', 'admin_user_id' => $u->id]);
+        $this->actingAs($this->user('ali', 'fournisseur'));
+        $this->get('/fournisseur/dashboard')->assertOk()->assertDontSee('entreprise')->assertDontSee('Grand livre');
+        foreach (['/AdminService', '/our-service'] as $url) {
+            $this->get($url)->assertRedirect('/home');
+        }
+        $this->get('/journals')->assertRedirect('/fournisseur/dashboard');
+        $this->post('/create-company', [
+            'company_name' => 'X', 'company_address' => 'Y', 'email' => 'c@example.com', 'fullname' => 'c', 'phone_number' => '1',
+        ])->assertForbidden();
+        $this->assertSame(0, Company::count());
+    }
 
-        $this->connexion('ali')->assertRedirect('/admin/dashboard');
-        $this->get('/admin/dashboard')->assertOk()->assertSee('Espace fournisseur');
-        $this->get('/fournisseur/dashboard')->assertOk()->assertSee('Espace entreprise')->assertDontSee('Grand livre');
-        $this->connexion('ali')->assertRedirect('/fournisseur/dashboard');
-        $this->get('/journals')->assertOk();
-        $this->connexion('ali')->assertRedirect('/admin/dashboard');
+    public function test_un_administrateur_ne_devient_pas_fournisseur(): void
+    {
+        $u = $this->user('admin1', 'admin');
+        Company::create(['company_name' => 'A', 'admin_user_id' => $u->id]);
+        $this->actingAs($u)->post('/fournisseur/activer')->assertForbidden();
+        $this->get('/fournisseur/dashboard')->assertRedirect('/home');
+        $this->get('/admin/dashboard')->assertOk()->assertDontSee('ournisseur');
     }
 
     public function test_gestion_des_produits(): void
     {
-        $this->actingAs($this->user('ali', 'user', true));
+        $this->actingAs($this->user('ali', 'fournisseur'));
         $this->post('/products', self::RIZ)->assertRedirect('/fournisseur/dashboard')->assertSessionHasNoErrors();
         $this->post('/products', ['product_name' => 'Sucre', 'price' => 10, 'quantity' => 0])->assertSessionHasNoErrors();
         $page = $this->get('/fournisseur/dashboard')->assertSee('Riz');
@@ -79,8 +89,8 @@ class FournisseurTest extends TestCase
 
     public function test_un_fournisseur_ne_touche_pas_aux_produits_d_un_autre(): void
     {
-        $p = $this->user('ali', 'user', true)->products()->create(self::RIZ);
-        $this->actingAs($this->user('sara', 'user', true));
+        $p = $this->user('ali', 'fournisseur')->products()->create(self::RIZ);
+        $this->actingAs($this->user('sara', 'fournisseur'));
         $this->get('/fournisseur/dashboard')->assertDontSee('Riz');
         $this->get("/products/{$p->id}/edit")->assertNotFound();
         $this->put("/products/{$p->id}", self::RIZ)->assertNotFound();

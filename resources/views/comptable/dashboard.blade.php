@@ -7,9 +7,6 @@
             <a class="btn" href="{{ route('journals.create') }}">{{ __("Nouvelle écriture") }}</a>
             @if (auth()->user()->role === 'admin')
                 <a class="btn clair" href="{{ route('ServiceAdmin') }}">{{ __("Ajouter une entreprise") }}</a>
-                @unless (auth()->user()->is_supplier)
-                    <form method="POST" action="{{ route('supplier.activate') }}">@csrf<button class="btn clair">{{ __("Devenir fournisseur") }}</button></form>
-                @endunless
             @endif
         </div>
     </div>

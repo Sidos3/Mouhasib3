@@ -76,11 +76,11 @@ class ComptabiliteTest extends TestCase
         $this->get('/admin/dashboard')->assertForbidden();
         $this->actingAs($c->admin)->get('/admin/dashboard')->assertOk();
         $this->get('/superadmin/dashboard')->assertForbidden();
-        foreach (['/AdminService', '/our-service'] as $url) {
-            $this->get($url)->assertOk();
-        }
+        $this->get('/AdminService')->assertOk();
+        $this->get('/our-service')->assertRedirect('/home'); // rôle déjà choisi
         $this->actingAs($this->user('chef', 'superadmin'))->get('/superadmin/dashboard')->assertOk();
         $this->actingAs($this->user('simple', 'user'))->get('/home')->assertOk();
+        $this->get('/our-service')->assertOk();
         $this->get('/journals')->assertRedirect('/AdminService');
         $this->actingAs($this->user('seul', 'comptable'))->get('/journals')->assertForbidden();
     }

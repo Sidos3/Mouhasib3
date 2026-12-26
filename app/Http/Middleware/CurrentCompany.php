@@ -20,14 +20,13 @@ class CurrentCompany
             return match ($request->user()->role) {
                 'superadmin' => redirect()->route('superadmin.dashboard'),
                 'comptable' => response()->view('comptable.no-company', [], 403),
+                'fournisseur' => redirect()->route('supplier.dashboard'),
                 default => redirect()->route('ServiceAdmin'),
             };
         }
 
         $company = $companies->firstWhere('id', $request->session()->get('company_id')) ?? $companies->first();
         $request->attributes->set('company', $company);
-        $request->user()->rememberSpace('entreprise');
-        View::share('espace', 'entreprise');
         View::share('currentCompany', $company);
         View::share('accessibleCompanies', $companies);
 

@@ -91,6 +91,6 @@ class CompanyController extends Controller
         $company = $request->user()->accessibleCompanies()->findOrFail($company);
         $request->session()->put('company_id', $company->id);
 
-        return redirect()->route($request->user()->companyDashboard());
+        return redirect()->route($request->user()->dashboardRoute());
     }
 }
