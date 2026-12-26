@@ -12,9 +12,4 @@ class HomeController extends Controller
 
         return $route ? redirect()->route($route) : view('home');
     }
-
-    public function superAdminDashboard()
-    {
-        return view('superadmin.dashboard.index');
-    }
 }

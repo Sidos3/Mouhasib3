@@ -52,6 +52,16 @@ class User extends Authenticatable
         return $this->hasOne(Company::class, 'admin_user_id');
     }
 
+    public function ownedCompanies()
+    {
+        return $this->hasMany(Company::class, 'admin_user_id');
+    }
+
+    public function managedCompanies()
+    {
+        return $this->hasMany(Company::class, 'comptable_user_id');
+    }
+
     public function products()
     {
         return $this->hasMany(Product::class, 'fournisseur_user_id');

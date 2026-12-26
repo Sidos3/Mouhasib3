@@ -14,6 +14,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\SuperAdminController;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
 
@@ -60,7 +61,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/create-company', [CompanyController::class, 'createCompany'])->name('create.company');
     Route::post('/companies/{company}/switch', [CompanyController::class, 'switch'])->whereNumber('company')->name('companies.switch');
 
-    Route::get('/superadmin/dashboard', [HomeController::class, 'superAdminDashboard'])
+    Route::get('/superadmin/dashboard', [SuperAdminController::class, 'dashboard'])
         ->middleware('superadmin')->name('superadmin.dashboard');
 
     // Comptabilité de l'entreprise active
