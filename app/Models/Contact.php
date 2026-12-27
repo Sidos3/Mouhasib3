@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 /** Client ou fournisseur de l'entreprise, avec sa dette. */
 class Contact extends Model
 {
-    protected $fillable = ['type', 'name', 'phone'];
+    protected $fillable = ['type', 'name', 'phone', 'fournisseur_user_id'];
 
     public function company()
     {

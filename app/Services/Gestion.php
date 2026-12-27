@@ -48,11 +48,13 @@ class Gestion
     public function vendre(Company $company, User $user, array $d): Operation
     {
         return $this->operation($company, $user, 'vente', $d, function (Company $company) use ($d) {
+            // Sans Internet, la marchandise est déjà partie : la vente est toujours acceptée, le stock peut devenir négatif.
+            $dejaFaite = isset($d['hors_ligne']);
             $lignes = [];
             foreach (collect($d['lignes'])->groupBy('article_id') as $id => $groupe) {
-                $article = $company->articles()->where('active', true)->find($id) ?? $this->erreur(__('Un article n\'est plus disponible.'));
+                $article = $company->articles()->when(! $dejaFaite, fn ($q) => $q->where('active', true))->find($id) ?? $this->erreur(__('Un article n\'est plus disponible.'));
                 $milli = $groupe->sum(fn ($l) => $this->milli($l['quantity']));
-                if ($article->track_stock && $this->milli($article->quantity) < $milli) {
+                if (! $dejaFaite && $article->track_stock && $this->milli($article->quantity) < $milli) {
                     $this->erreur(__('Stock insuffisant pour :article (reste :reste).', ['article' => $article->name, 'reste' => Article::qte($article->quantity)]));
                 }
                 $lignes[] = $this->ligne($article, $milli, Comptabilite::centimes($article->sale_price), Comptabilite::centimes($article->cost_price));

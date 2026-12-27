@@ -75,7 +75,14 @@ class LangueTest extends TestCase
         $visiter(['/espace', '/caisse', "/caisse/recus/{$v->id}", '/articles', '/articles/create', "/articles/{$lait->id}/edit", '/operations', '/achats/nouveau', '/depenses/nouvelle', '/contacts', '/contacts?type=fournisseur', "/contacts/{$client->id}", '/cloture', '/vendeurs', '/journals']);
         $f = tap($u('مورد', 'fournisseur'))->save();
         $p = $f->products()->create(['product_name' => 'أرز', 'price' => 5, 'quantity' => 2]);
+        $this->actingAs($admin);
+        $f->forceFill(['is_confirmed' => true])->save();
+        $cmd = \App\Models\Commande::passer($c, $f, [$p->id => 1], \Illuminate\Support\Str::uuid(), null);
+        $visiter(['/commandes', "/commandes/fournisseurs/{$f->id}"]);
+        $cmd->accepter();
+        $visiter(["/commandes/{$cmd->id}/reception"]);
         $this->actingAs($f);
+        $visiter(['/fournisseur/commandes']);
         $visiter(['/fournisseur/dashboard', '/products/create', "/products/{$p->id}/edit"]);
         $this->actingAs(tap($u('مدير', 'superadmin'))->save());
         $visiter(['/superadmin/dashboard']);

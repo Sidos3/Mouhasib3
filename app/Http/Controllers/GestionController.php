@@ -8,6 +8,7 @@ use App\Models\Operation;
 use App\Services\Comptabilite;
 use App\Services\Gestion;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -26,6 +27,8 @@ class GestionController extends Controller
         $dettes = $this->dettes($company, 'client');
 
         return view('gestion.espace', [
+            'candidatures' => $company->comptable_user_id ? 0 : $company->workRequests()->where('status', 'pending')->where('sender', 'comptable')->count(),
+            'acceptees' => $company->commandes()->where('status', 'accepted')->count(),
             'total' => Comptabilite::centimes((clone $ventes)->sum('total')),
             'nombre' => (clone $ventes)->count(),
             'marge' => Comptabilite::centimes(DB::table('operation_lines')->whereIn('operation_id', (clone $ventes)->select('id'))
@@ -67,17 +70,32 @@ class GestionController extends Controller
             'recu' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:999999999'],
             'client_nom' => ['nullable', 'string', 'max:255'],
             'client_tel' => ['nullable', 'string', 'max:20'],
+            'hors_ligne' => ['nullable', 'date'],
         ]);
+        if (isset($d['hors_ligne'])) {
+            // Vente faite sans Internet : elle garde sa date si elle est récente.
+            $quand = Carbon::parse($d['hors_ligne'])->timezone(config('app.timezone'));
+            $d['date'] = ($quand->isBetween(now()->subDays(30), now()) ? $quand : now())->toDateString();
+            $d['note'] = __('Vente sans Internet');
+        }
 
         $vente = DB::transaction(function () use ($company, $request, $d) {
             if (empty($d['contact_id']) && ! empty($d['client_nom']) && ! $company->operations()->where('token', $d['token'])->exists()) {
-                $d['contact_id'] = $company->contacts()->create(['type' => 'client', 'name' => $d['client_nom'], 'phone' => $d['client_tel'] ?? null])->id;
+                // Même téléphone (ou même nom sans téléphone) : même client.
+                $tel = $d['client_tel'] ?? null;
+                $d['contact_id'] = $company->contacts()->firstOrCreate(['type' => 'client', 'phone' => $tel] + ($tel ? [] : ['name' => $d['client_nom']]), ['name' => $d['client_nom']])->id;
             }
 
             return $this->gestion->vendre($company, $request->user(), $d);
         });
 
         $rendu = isset($d['recu']) ? Comptabilite::centimes($d['recu']) - Comptabilite::centimes($vente->total) : 0;
+
+        if ($request->expectsJson()) {
+            $request->session()->flash('rendu', max(0, $rendu));
+
+            return response()->json(['recu' => route('caisse.recu', $vente->id)]);
+        }
 
         return redirect()->route('caisse.recu', $vente->id)->with('rendu', max(0, $rendu));
     }

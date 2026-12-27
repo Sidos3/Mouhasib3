@@ -9,6 +9,8 @@
             <a class="btn clair" href="{{ route('depenses.create') }}">{{ __("Ajouter une dépense") }}</a>
         </div>
     </div>
+    @if ($candidatures && auth()->user()->role === 'admin')<a class="alerte attente" href="{{ route('company.comptable') }}">{{ __("Un comptable veut travailler avec vous. Voir sa demande.") }}</a>@endif
+    @if ($acceptees)<a class="alerte attente" href="{{ route('commandes.index') }}">{{ __("Une commande est acceptée par le fournisseur. La voir.") }}</a>@endif
     <h2>{{ __("Aujourd'hui") }}</h2>
     <div class="cartes">
         <x-indicateur icone="hausse" :titre="__('Ventes du jour').' ('.$nombre.')'" couleur="1"><strong><x-montant :centimes="$total" zero /></strong></x-indicateur>
@@ -43,6 +45,7 @@
             ['caisse.index', 'caisse', 1, 'Point de vente', 'Vendre et imprimer un reçu'],
             ['articles.index', 'boite', 3, 'Articles et stock', 'Prix, quantités et péremption'],
             ['operations.index', 'camion', 2, 'Achats et dépenses', 'Tout ce qui entre et sort'],
+            ['commandes.index', 'panier', 1, 'Commander', 'Acheter aux fournisseurs inscrits'],
             ['contacts.index', 'gens', 5, 'Clients et dettes', 'Qui vous doit, et combien'],
             ['cloture.index', 'croix', 4, 'Clôture de caisse', "Comparer l'argent compté et attendu"],
             auth()->user()->role === 'admin' ? ['vendeurs.index', 'plus', 1, 'Vendeurs', 'Un compte pour chaque vendeur'] : null,

@@ -18,7 +18,9 @@ class TravailController extends Controller
         $demandes = WorkRequest::with('company')->where('comptable_user_id', $moi->id)->latest('updated_at')->get();
 
         return view('comptable.travail', [
-            'moi' => $moi,
+            'moi' => $moi->load('avis.company'),
+            'lien' => $moi->lienInvitation(),
+            'filleuls' => $moi->filleuls()->count(),
             'offres' => $demandes->where('status', 'pending')->where('sender', 'entreprise'),
             'candidatures' => $demandes->where('sender', 'comptable')->whereIn('status', ['pending', 'refused', 'closed']),
             'entreprises' => Company::where('seeks_accountant', true)->whereNull('comptable_user_id')
@@ -59,20 +61,21 @@ class TravailController extends Controller
 
     public function entreprise(Request $request)
     {
-        $company = $this->company($request)->load('comptable');
-        $demandes = $company->workRequests()->with('comptable')->latest('updated_at')->get();
+        $company = $this->company($request)->load('comptable.avis');
+        $demandes = $company->workRequests()->with('comptable.avis')->latest('updated_at')->get();
         $ville = is_string($request->query('ville')) ? trim($request->query('ville')) : '';
 
         return view('admin.comptable', [
             'company' => $company,
             'ville' => $ville,
+            'avis' => $company->avis()->where('comptable_user_id', $company->comptable_user_id)->first(),
             'candidatures' => $demandes->where('status', 'pending')->where('sender', 'comptable'),
             'offres' => $demandes->where('sender', 'entreprise')->whereIn('status', ['pending', 'refused']),
             'comptables' => $company->comptable_user_id ? null : User::where('role', 'comptable')
                 ->where('is_available', true)->where('is_confirmed', true)
                 ->whereNotIn('id', $demandes->where('status', 'pending')->pluck('comptable_user_id'))
                 ->when($ville !== '', fn ($q) => $q->where('city', 'like', "%$ville%"))
-                ->withCount('managedCompanies')->orderByDesc('experience')->orderBy('id')->paginate(12)->withQueryString(),
+                ->with('avis')->withCount('managedCompanies')->orderByDesc('experience')->orderBy('id')->paginate(12)->withQueryString(),
         ]);
     }
 
@@ -100,6 +103,17 @@ class TravailController extends Controller
     {
         return $this->repondre($request, $this->company($request)->workRequests()
             ->where('sender', 'comptable')->findOrFail($demande), 'company.comptable', 'company.comptable');
+    }
+
+    /** L'entreprise note le comptable avec qui elle travaille. */
+    public function noter(Request $request)
+    {
+        $company = $this->company($request);
+        abort_unless($company->comptable_user_id, 404);
+        $d = $request->validate(['stars' => ['required', 'integer', 'between:1,5'], 'comment' => ['nullable', 'string', 'max:500']]);
+        $company->avis()->updateOrCreate(['comptable_user_id' => $company->comptable_user_id], $d);
+
+        return redirect()->route('company.comptable')->with('success', __('Merci pour votre avis.'));
     }
 
     /** Le comptable perd immédiatement l'accès ; les écritures restent. */

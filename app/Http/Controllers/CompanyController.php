@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\ComptableRegistered;
 use App\Models\Company;
 use App\Models\User;
+use App\Models\WorkRequest;
 use App\Support\Activites;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,6 +47,11 @@ class CompanyController extends Controller
 
             return [$company, $comptable];
         });
+
+        // Venu par le lien d'un comptable : celui-ci demande l'accès, l'entreprise décide.
+        if (! $comptable && ($parrain = User::where('role', 'comptable')->find($user->referrer_id))) {
+            WorkRequest::envoyer($company, $parrain, 'comptable', null);
+        }
 
         $request->session()->put('company_id', $company->id);
         $reponse = redirect()->route('espace')->with('success', __('Entreprise créée.'));

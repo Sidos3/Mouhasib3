@@ -72,6 +72,16 @@ class Company extends Model
         return $this->hasMany(Operation::class);
     }
 
+    public function commandes()
+    {
+        return $this->hasMany(Commande::class);
+    }
+
+    public function avis()
+    {
+        return $this->hasMany(Avis::class);
+    }
+
     public function closings()
     {
         return $this->hasMany(CashClosing::class);

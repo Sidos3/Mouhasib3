@@ -6,6 +6,7 @@ use App\Notifications\CustomVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable
 {
@@ -63,6 +64,28 @@ class User extends Authenticatable
     public function managedCompanies()
     {
         return $this->hasMany(Company::class, 'comptable_user_id');
+    }
+
+    /** Avis reçus par le comptable. */
+    public function avis()
+    {
+        return $this->hasMany(Avis::class, 'comptable_user_id');
+    }
+
+    /** Personnes inscrites grâce au lien du comptable. */
+    public function filleuls()
+    {
+        return $this->hasMany(User::class, 'referrer_id');
+    }
+
+    /** Lien d'invitation, créé à la première demande. */
+    public function lienInvitation(): string
+    {
+        if (! $this->referral_code) {
+            $this->forceFill(['referral_code' => Str::lower(Str::random(12))])->save();
+        }
+
+        return route('invitation', $this->referral_code);
     }
 
     public function products()

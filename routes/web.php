@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\BalanceController;
+use App\Http\Controllers\CommandeController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ComptableController;
 use App\Http\Controllers\CompteController;
@@ -47,6 +48,13 @@ Route::middleware('guest')->group(function () {
     });
 });
 
+// Lien d'un comptable : retenu jusqu'à l'inscription
+Route::get('/invitation/{code}', function (string $code) {
+    session(['invitation' => $code]);
+
+    return redirect()->route('accueil');
+})->name('invitation');
+
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/home', [HomeController::class, 'index'])->name('home');
@@ -59,6 +67,8 @@ Route::middleware('auth')->group(function () {
     // Espace fournisseur
     Route::middleware('supplier')->group(function () {
         Route::get('/fournisseur/dashboard', [ProductController::class, 'index'])->name('supplier.dashboard');
+        Route::get('/fournisseur/commandes', [CommandeController::class, 'recues'])->name('supplier.commandes');
+        Route::post('/fournisseur/commandes/{commande}', [CommandeController::class, 'repondre'])->whereNumber('commande')->name('supplier.commandes.repondre');
         Route::resource('products', ProductController::class)->except(['index', 'show'])->whereNumber('product');
     });
 
@@ -82,6 +92,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/dashboard', [ComptableController::class, 'dashboard'])->middleware('admin')->name('admin.dashboard');
         Route::middleware('admin')->group(function () {
             Route::get('/comptable', [TravailController::class, 'entreprise'])->name('company.comptable');
+            Route::put('/comptable/avis', [TravailController::class, 'noter'])->name('company.comptable.noter');
             Route::delete('/comptable', [TravailController::class, 'retirer'])->name('company.comptable.retirer');
             Route::post('/comptable/ajouter', [CompanyController::class, 'storeComptable'])->name('company.comptable.store');
             Route::put('/comptable/recherche', [TravailController::class, 'recherche'])->name('company.comptable.recherche');
@@ -111,6 +122,12 @@ Route::middleware('auth')->group(function () {
             Route::get('/operations', [GestionController::class, 'operations'])->name('operations.index');
             Route::post('/operations/{operation}/annuler', [GestionController::class, 'annuler'])->whereNumber('operation')->name('operations.annuler');
             Route::post('/contacts/{contact}/ancienne-dette', [GestionController::class, 'ancienneDette'])->whereNumber('contact')->name('contacts.ancienne');
+            Route::get('/commandes', [CommandeController::class, 'index'])->name('commandes.index');
+            Route::get('/commandes/fournisseurs/{fournisseur}', [CommandeController::class, 'create'])->whereNumber('fournisseur')->name('commandes.create');
+            Route::post('/commandes/fournisseurs/{fournisseur}', [CommandeController::class, 'store'])->whereNumber('fournisseur')->name('commandes.store');
+            Route::post('/commandes/{commande}/annuler', [CommandeController::class, 'annuler'])->whereNumber('commande')->name('commandes.annuler');
+            Route::get('/commandes/{commande}/reception', [CommandeController::class, 'reception'])->whereNumber('commande')->name('commandes.reception');
+            Route::post('/commandes/{commande}/reception', [CommandeController::class, 'recevoir'])->whereNumber('commande')->name('commandes.recevoir');
             Route::get('/achats/nouveau', [GestionController::class, 'achat'])->name('achats.create');
             Route::post('/achats', [GestionController::class, 'acheter'])->name('achats.store');
             Route::get('/depenses/nouvelle', [GestionController::class, 'depense'])->name('depenses.create');

@@ -76,6 +76,7 @@
                     ['caisse', 2, 'Vente rapide', 'Vendez en quelques touches ou avec un code-barres, et imprimez le reçu.'],
                     ['boite', 3, 'Stock et péremption', 'Soyez prévenu quand un article se termine ou va périmer.'],
                     ['gens', 4, 'Carnet de dettes', 'Qui vous doit, combien et depuis quand, avec rappel par WhatsApp.'],
+                    ['camion', 5, 'Commander aux fournisseurs', 'Commandez en ligne ; à la réception, le stock et les comptes se mettent à jour.'],
                     ['langue', 2, 'Arabe et français', "Changez de langue quand vous voulez, sur toutes les pages."],
                     ['camion', 4, 'Un espace fournisseur', 'Produits, prix, quantités et valeur du stock.'],
                 ] as [$icone, $couleur, $titre, $texte])
@@ -88,7 +89,7 @@
             <div class="bientot">
                 <strong>{{ __("Bientôt") }}</strong>
                 <ul>
-                    @foreach (['livre' => 'Factures', 'langue' => 'Vente sans Internet', 'plus' => 'Saisie par la voix et la photo'] as $icone => $nom)
+                    @foreach (['livre' => 'Factures', 'plus' => 'Saisie par la voix et la photo'] as $icone => $nom)
                         <li><x-icone :nom="$icone" /> {{ __($nom) }}</li>
                     @endforeach
                 </ul>

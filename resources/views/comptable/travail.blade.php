@@ -35,6 +35,20 @@
         <button class="btn">{{ __("Enregistrer") }}</button>
     </form>
 
+    <div class="bloc">
+        <h2>{{ __("Amenez vos clients") }}</h2>
+        <p>{{ __("Envoyez ce lien à vos clients. Quand l'un d'eux crée son entreprise, votre demande lui arrive aussitôt et il vous donne l'accès.") }}</p>
+        <div class="invitation">
+            <input readonly value="{{ $lien }}" aria-label="{{ __("Votre lien") }}" onfocus="this.select()">
+            <a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text={{ rawurlencode(__("Gérez votre commerce avec Mouhasib, je suis votre comptable :").' '.$lien) }}">{{ __("Envoyer par WhatsApp") }}</a>
+        </div>
+        <p class="aide">{{ __("Personnes inscrites avec votre lien") }} : <strong>{{ $filleuls }}</strong></p>
+    </div>
+    @if ($moi->avis->isNotEmpty())
+        <h2>{{ __("Avis sur votre travail") }} <span class="etoiles"><bdi>★ {{ number_format($moi->avis->avg('stars'), 1, ',', '') }} / 5</bdi></span></h2>
+        <ul class="bloc dernieres">@foreach ($moi->avis as $a)<li><span>{{ $a->company->company_name }}@if ($a->comment) · {{ $a->comment }}@endif</span><b><bdi>{{ $a->stars }} / 5</bdi></b></li>@endforeach</ul>
+    @endif
+
     <h2>{{ __("Entreprises qui cherchent un comptable") }}</h2>
     <div class="fiches">
         @forelse ($entreprises as $c)

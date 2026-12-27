@@ -147,3 +147,6 @@ textarea { width: 100%; padding: 8px 10px; font: inherit; border: 1px solid #b9c
 tr.annulee td:not(:last-child) { text-decoration: line-through; color: var(--gris); }
 .tuiles.programmes { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 960px) { .caisse { grid-template-columns: minmax(0, 1fr); } .panier { position: static; } .tuiles.programmes { grid-template-columns: 1fr 1fr; } }
+.alerte.attente { display: block; background: #fff6dc; border: 1px solid #f0d78a; color: #6b4e00; } .alerte[hidden] { display: none; }
+.etat { background: #eef2f2; border-radius: 12px; padding: 3px 11px; font-size: 13px; font-weight: 600; } .etat.pending { background: #fff1c9; color: #6b4e00; } .etat.accepted, .etat.received { background: #dff3e6; color: #17512f; } .etat.refused, .etat.cancelled { background: #fbe6e5; color: #8d211a; }
+.etoiles { color: #b07800; font-weight: 700; } .invitation { display: flex; gap: 10px; flex-wrap: wrap; } .invitation input { flex: 1 1 260px; direction: ltr; }

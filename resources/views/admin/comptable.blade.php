@@ -20,6 +20,15 @@
         <div class="bloc fiche">
             <x-fiche-comptable :comptable="$company->comptable" />
             <p><bdi>{{ $company->comptable->email }}</bdi>@if ($company->comptable->phone_number) · <bdi>{{ $company->comptable->phone_number }}</bdi>@endif</p>
+            <form method="POST" action="{{ route('company.comptable.noter') }}">
+                @csrf @method('PUT')
+                <div class="champs">
+                    <div><label for="stars">{{ __("Votre note") }}</label><select id="stars" name="stars">@foreach ([5 => 'Excellent', 4 => 'Très bien', 3 => 'Bien', 2 => 'Moyen', 1 => 'Mauvais'] as $n => $t)<option value="{{ $n }}" @selected(old('stars', $avis?->stars) == $n)>{{ $n }} · {{ __($t) }}</option>@endforeach</select></div>
+                    <div><label for="comment">{{ __("Votre avis (facultatif)") }}</label><input id="comment" name="comment" maxlength="500" value="{{ old('comment', $avis?->comment) }}"></div>
+                </div>
+                <p class="aide">{{ __("Les autres entreprises voient la note moyenne. Le comptable voit aussi votre avis et le nom de votre entreprise.") }}</p>
+                <button class="btn">{{ $avis ? __("Modifier mon avis") : __("Donner mon avis") }}</button>
+            </form>
             <form method="POST" action="{{ route('company.comptable.retirer') }}" onsubmit="return confirm(@js(__('Ce comptable ne pourra plus voir les comptes de cette entreprise. Continuer ?')))">
                 @csrf @method('DELETE')
                 <button class="btn danger">{{ __("Mettre fin à la collaboration") }}</button>

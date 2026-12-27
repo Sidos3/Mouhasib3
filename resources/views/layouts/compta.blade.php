@@ -35,7 +35,7 @@
                 </form>
             </div>
         </div>
-        @if (isset($currentCompany) && (auth()->user()->role === 'vendeur' || in_array(auth()->user()->role, ['admin', 'comptable']) && request()->routeIs('espace', 'caisse.*', 'articles.*', 'operations.*', 'achats.*', 'depenses.*', 'contacts.*', 'cloture.*', 'vendeurs.*')))
+        @if (isset($currentCompany) && (auth()->user()->role === 'vendeur' || in_array(auth()->user()->role, ['admin', 'comptable']) && request()->routeIs('espace', 'caisse.*', 'articles.*', 'operations.*', 'achats.*', 'depenses.*', 'commandes.*', 'contacts.*', 'cloture.*', 'vendeurs.*')))
             <div class="menu">
                 <nav aria-label="{{ __("Gestion") }}">
                     @foreach (array_filter([
@@ -43,6 +43,7 @@
                         'caisse.index' => ['Point de vente', ['caisse.*'], 'vendeur'],
                         'articles.index' => ['Articles et stock', ['articles.*'], 'comptable'],
                         'operations.index' => ['Achats et dépenses', ['operations.*', 'achats.*', 'depenses.*'], 'comptable'],
+                        'commandes.index' => ['Commander', ['commandes.*'], 'comptable'],
                         'contacts.index' => ['Clients et dettes', ['contacts.*'], 'vendeur'],
                         'cloture.index' => ['Clôture de caisse', ['cloture.*'], 'comptable'],
                         'vendeurs.index' => ['Vendeurs', ['vendeurs.*'], 'admin'],
@@ -90,6 +91,8 @@
             <div class="menu">
                 <nav aria-label="{{ __("Espace fournisseur") }}">
                     <a href="{{ route('supplier.dashboard') }}" @class(['actif' => request()->routeIs('supplier.dashboard')])>{{ __("Mes produits") }}</a>
+                    @php($n = \App\Models\Commande::where('fournisseur_user_id', auth()->id())->where('status', 'pending')->count())
+                    <a href="{{ route('supplier.commandes') }}" @class(['actif' => request()->routeIs('supplier.commandes')])>{{ __("Commandes") }} @if ($n)<span class="compteur">{{ $n }}</span>@endif</a>
                     <a href="{{ route('products.create') }}" @class(['actif' => request()->routeIs('products.create')])>{{ __("Ajouter un produit") }}</a>
                 </nav>
             </div>

@@ -48,7 +48,7 @@ class RegisterController extends Controller
 
     protected function create(array $data)
     {
-        return User::create([
+        $user = new User([
             'username' => $data['username'],
             'email' => $data['email'],
             'phone_number' => $data['phone_number'] ?? null,
@@ -58,6 +58,9 @@ class RegisterController extends Controller
             // Le rôle vient de l'activité, jamais du formulaire.
             'role' => Activites::LISTE[$data['activity']][4],
         ]);
+        $user->forceFill(['referrer_id' => User::where('role', 'comptable')->where('referral_code', session('invitation', ''))->value('id')])->save();
+
+        return $user;
     }
 
     public function register(Request $request)
