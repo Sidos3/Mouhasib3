@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -10,12 +11,14 @@ use App\Http\Controllers\ComptableController;
 use App\Http\Controllers\CompteController;
 use App\Http\Controllers\CompteResultatController;
 use App\Http\Controllers\EntryController;
+use App\Http\Controllers\GestionController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\TravailController;
+use App\Http\Controllers\VendeurController;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
 
@@ -87,12 +90,41 @@ Route::middleware('auth')->group(function () {
         });
         Route::get('/comptable/dashboard', [ComptableController::class, 'dashboard'])->middleware('comptable')->name('comptable.dashboard');
 
-        Route::get('/journals/export', [JournalController::class, 'export'])->name('journals.export');
-        Route::resource('journals', JournalController::class)->except('show')->whereNumber('journal');
-        Route::resource('comptes', CompteController::class)->except(['show', 'create'])->whereNumber('compte');
+        // Gestion quotidienne : ouverte aussi aux vendeurs
+        Route::middleware('role:admin,comptable,vendeur')->group(function () {
+            Route::get('/caisse', [GestionController::class, 'caisse'])->name('caisse.index');
+            Route::post('/caisse', [GestionController::class, 'vendre'])->name('caisse.vendre');
+            Route::get('/caisse/recus/{operation}', [GestionController::class, 'recu'])->whereNumber('operation')->name('caisse.recu');
+            Route::get('/contacts', [GestionController::class, 'contacts'])->name('contacts.index');
+            Route::post('/contacts', [GestionController::class, 'ajouterContact'])->name('contacts.store');
+            Route::get('/contacts/{contact}', [GestionController::class, 'contact'])->whereNumber('contact')->name('contacts.show');
+            Route::post('/contacts/{contact}/paiements', [GestionController::class, 'payer'])->whereNumber('contact')->name('contacts.payer');
+        });
 
-        Route::get('/grand-livre', [EntryController::class, 'index'])->name('grand-livre.index');
-        Route::get('/balance', [BalanceController::class, 'index'])->name('balance.index');
-        Route::get('/compte-resultat', [CompteResultatController::class, 'index'])->name('compte-resultat.index');
+        Route::middleware('admin')->group(function () {
+            Route::resource('vendeurs', VendeurController::class)->only(['index', 'store', 'update', 'destroy'])->whereNumber('vendeur');
+        });
+
+        Route::middleware('role:admin,comptable')->group(function () {
+            Route::get('/espace', [GestionController::class, 'espace'])->name('espace');
+            Route::resource('articles', ArticleController::class)->except('show')->whereNumber('article');
+            Route::get('/operations', [GestionController::class, 'operations'])->name('operations.index');
+            Route::post('/operations/{operation}/annuler', [GestionController::class, 'annuler'])->whereNumber('operation')->name('operations.annuler');
+            Route::post('/contacts/{contact}/ancienne-dette', [GestionController::class, 'ancienneDette'])->whereNumber('contact')->name('contacts.ancienne');
+            Route::get('/achats/nouveau', [GestionController::class, 'achat'])->name('achats.create');
+            Route::post('/achats', [GestionController::class, 'acheter'])->name('achats.store');
+            Route::get('/depenses/nouvelle', [GestionController::class, 'depense'])->name('depenses.create');
+            Route::post('/depenses', [GestionController::class, 'depenser'])->name('depenses.store');
+            Route::get('/cloture', [GestionController::class, 'cloture'])->name('cloture.index');
+            Route::post('/cloture', [GestionController::class, 'cloturer'])->name('cloture.store');
+
+            Route::get('/journals/export', [JournalController::class, 'export'])->name('journals.export');
+            Route::resource('journals', JournalController::class)->except('show')->whereNumber('journal');
+            Route::resource('comptes', CompteController::class)->except(['show', 'create'])->whereNumber('compte');
+
+            Route::get('/grand-livre', [EntryController::class, 'index'])->name('grand-livre.index');
+            Route::get('/balance', [BalanceController::class, 'index'])->name('balance.index');
+            Route::get('/compte-resultat', [CompteResultatController::class, 'index'])->name('compte-resultat.index');
+        });
     });
 });

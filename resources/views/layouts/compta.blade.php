@@ -12,7 +12,7 @@
         <div class="entete-ligne">
             <img src="{{ asset('images/logo.jpeg') }}" alt="">
             <a class="marque" href="{{ route('home') }}">Mouhasib</a>
-            @if (isset($currentCompany) && in_array(auth()->user()->role, ['admin', 'comptable']))
+            @if (isset($currentCompany) && in_array(auth()->user()->role, ['admin', 'comptable', 'vendeur']))
                 @if ($accessibleCompanies->count() > 1)
                     <form id="choix-entreprise" method="POST">
                         @csrf
@@ -35,11 +35,31 @@
                 </form>
             </div>
         </div>
-        @if (isset($currentCompany) && in_array(auth()->user()->role, ['admin', 'comptable']))
+        @if (isset($currentCompany) && (auth()->user()->role === 'vendeur' || in_array(auth()->user()->role, ['admin', 'comptable']) && request()->routeIs('espace', 'caisse.*', 'articles.*', 'operations.*', 'achats.*', 'depenses.*', 'contacts.*', 'cloture.*', 'vendeurs.*')))
+            <div class="menu">
+                <nav aria-label="{{ __("Gestion") }}">
+                    @foreach (array_filter([
+                        'espace' => ['Accueil', ['espace'], 'comptable'],
+                        'caisse.index' => ['Point de vente', ['caisse.*'], 'vendeur'],
+                        'articles.index' => ['Articles et stock', ['articles.*'], 'comptable'],
+                        'operations.index' => ['Achats et dépenses', ['operations.*', 'achats.*', 'depenses.*'], 'comptable'],
+                        'contacts.index' => ['Clients et dettes', ['contacts.*'], 'vendeur'],
+                        'cloture.index' => ['Clôture de caisse', ['cloture.*'], 'comptable'],
+                        'vendeurs.index' => ['Vendeurs', ['vendeurs.*'], 'admin'],
+                    ], fn ($m) => auth()->user()->role === 'admin' || $m[2] === 'vendeur' || $m[2] === auth()->user()->role) as $route => [$texte, $motifs])
+                        <a href="{{ route($route) }}" @class(['actif' => request()->routeIs(...$motifs)])>{{ __($texte) }}</a>
+                    @endforeach
+                    @if (auth()->user()->role !== 'vendeur')
+                        <a href="{{ route(auth()->user()->role === 'admin' ? 'admin.dashboard' : 'comptable.dashboard') }}">{{ __("Comptabilité") }}</a>
+                    @endif
+                </nav>
+            </div>
+        @elseif (isset($currentCompany) && in_array(auth()->user()->role, ['admin', 'comptable']))
             <div class="menu">
                 <nav aria-label="{{ __("Comptabilité") }}">
                     @foreach ([
-                        auth()->user()->dashboardRoute() => ['Tableau de bord', '*.dashboard'],
+                        'espace' => ['Accueil', 'espace'],
+                        auth()->user()->role === 'admin' ? 'admin.dashboard' : 'comptable.dashboard' => ['Tableau de bord', '*.dashboard'],
                         'journals.index' => ['Journal', 'journals.*'],
                         'grand-livre.index' => ['Grand livre', 'grand-livre.*'],
                         'balance.index' => ['Balance', 'balance.*'],

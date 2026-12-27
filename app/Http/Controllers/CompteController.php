@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Compte;
+use App\Services\Gestion;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -31,7 +32,12 @@ class CompteController extends Controller
     public function update(Request $request, int $compte)
     {
         $compte = $this->company($request)->comptes()->findOrFail($compte);
-        $compte->update($this->valider($request, $compte));
+        $data = $this->valider($request, $compte);
+        // La caisse et les dettes sont lues par numéro de compte : le changer fausserait les soldes.
+        if (isset(Gestion::COMPTES[$compte->numero_compte]) && $compte->numero_compte !== $data['numero_compte'] && $compte->entries()->exists()) {
+            return redirect()->back()->withInput()->with('error', __("Ce compte est utilisé par les opérations automatiques : son numéro ne peut pas changer."));
+        }
+        $compte->update($data);
 
         return redirect()->route('comptes.index')->with('success', __('Compte modifié.'));
     }

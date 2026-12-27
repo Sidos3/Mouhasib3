@@ -74,8 +74,9 @@ class User extends Authenticatable
     public function dashboardRoute(): ?string
     {
         return [
-            'admin' => 'admin.dashboard',
+            'admin' => 'espace',
             'comptable' => 'comptable.dashboard',
+            'vendeur' => 'caisse.index',
             'fournisseur' => 'supplier.dashboard',
             'superadmin' => 'superadmin.dashboard',
         ][$this->role] ?? null;
@@ -87,12 +88,15 @@ class User extends Authenticatable
         return WorkRequest::where('comptable_user_id', $this->id)->where('status', 'pending')->where('sender', 'entreprise')->count();
     }
 
-    /** Entreprises dont l'utilisateur est propriétaire ou comptable. */
+    /** Entreprises dont l'utilisateur est propriétaire, comptable ou vendeur. */
     public function accessibleCompanies()
     {
         return Company::where(function ($query) {
             $query->where('admin_user_id', $this->id)
                 ->orWhere('comptable_user_id', $this->id);
+            if ($this->role === 'vendeur') {
+                $query->orWhere('id', $this->employer_company_id);
+            }
         })->orderBy('company_name');
     }
 }

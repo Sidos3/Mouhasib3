@@ -41,14 +41,14 @@ class JournalController extends Controller
     public function edit(Request $request, int $journal)
     {
         return view('comptable.journals.form', [
-            'journal' => $this->company($request)->journals()->with('entries')->findOrFail($journal),
+            'journal' => $this->company($request)->journals()->where('automatic', false)->with('entries')->findOrFail($journal),
             'comptes' => $this->company($request)->comptes()->orderBy('numero_compte')->get(),
         ]);
     }
 
     public function update(JournalRequest $request, int $journal)
     {
-        $journal = $this->company($request)->journals()->findOrFail($journal);
+        $journal = $this->company($request)->journals()->where('automatic', false)->findOrFail($journal);
 
         DB::transaction(function () use ($request, $journal) {
             $journal->update($request->entete());
@@ -61,7 +61,8 @@ class JournalController extends Controller
 
     public function destroy(Request $request, int $journal)
     {
-        $this->company($request)->journals()->findOrFail($journal)->delete();
+        // Une écriture automatique s'annule depuis son opération.
+        $this->company($request)->journals()->where('automatic', false)->findOrFail($journal)->delete();
 
         return redirect()->route('journals.index')->with('success', __('Écriture supprimée.'));
     }

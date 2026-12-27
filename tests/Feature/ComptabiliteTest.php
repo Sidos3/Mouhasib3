@@ -225,7 +225,7 @@ class ComptabiliteTest extends TestCase
         Mail::fake();
         $u = $this->user('patron', 'user');
         $data = ['company_name' => 'Boutique', 'company_address' => 'Nouakchott', 'email' => 'c@example.com', 'fullname' => 'comptable1', 'phone_number' => '33'];
-        $this->actingAs($u)->post('/create-company', $data)->assertRedirect('/admin/dashboard');
+        $this->actingAs($u)->post('/create-company', $data)->assertRedirect('/espace');
         $this->assertSame('admin', $u->fresh()->role);
         $this->get('/admin/dashboard')->assertOk()->assertSee('Boutique');
 

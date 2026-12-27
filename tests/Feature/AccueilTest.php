@@ -36,11 +36,11 @@ class AccueilTest extends TestCase
         $this->get('/')->assertRedirect('/home');
         $this->post('/create-company', ['company_name' => 'Chifa', 'company_address' => 'NKC', 'activity' => 'cabinet'])->assertSessionHasErrors('activity');
         $this->post('/create-company', ['company_name' => 'Chifa', 'company_address' => 'NKC', 'fullname' => 'x'])->assertSessionHasErrors('email');
-        $this->post('/create-company', ['company_name' => 'Chifa', 'company_address' => 'NKC'])->assertRedirect('/admin/dashboard');
+        $this->post('/create-company', ['company_name' => 'Chifa', 'company_address' => 'NKC'])->assertRedirect('/espace');
         $c = Company::first();
         $this->assertSame(['pharmacie', null], [$c->activity, $c->comptable_user_id]);
         $this->get('/admin/dashboard')->assertOk()->assertSee('Trouver un comptable');
-        $this->post('/comptable/ajouter', ['email' => 'c@example.com', 'fullname' => 'compta', 'phone_number' => '9'])->assertRedirect('/admin/dashboard');
+        $this->post('/comptable/ajouter', ['email' => 'c@example.com', 'fullname' => 'compta', 'phone_number' => '9'])->assertRedirect('/comptable');
         $this->assertSame('compta', $c->refresh()->comptable->username);
         $this->post('/comptable/ajouter', ['email' => 'd@example.com', 'fullname' => 'autre', 'phone_number' => '8'])->assertForbidden();
     }

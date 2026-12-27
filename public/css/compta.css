@@ -127,3 +127,23 @@ textarea { width: 100%; padding: 8px 10px; font: inherit; border: 1px solid #b9c
 .coche { display: flex; gap: 8px; align-items: center; font-size: 15px; color: var(--texte); margin-bottom: 14px; } .coche input { width: 18px; height: 18px; flex: none; }
 .compteur { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--or); color: #1f2d2d; font-size: 12px; font-weight: 700; text-align: center; }
 .bloc.dernieres { padding: 6px 18px; }
+
+/* Gestion quotidienne : vente, stock, dettes */
+.puces { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.puce { background: #fff; border: 1px solid var(--bord); border-radius: 20px; padding: 6px 15px; font: inherit; font-size: 14px; color: var(--texte); text-decoration: none; cursor: pointer; }
+.puce.actif { background: var(--teal); border-color: var(--teal); color: #fff; }
+.caisse { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 18px; align-items: start; }
+#recherche { padding: 13px 16px; font-size: 17px; border-radius: 12px; margin-bottom: 12px; }
+.grille-articles { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px; } .grille-articles .vide { grid-column: 1 / -1; }
+.article-carte { background: #fff; border: 2px solid transparent; border-radius: 14px; padding: 16px 10px; font: inherit; color: var(--texte); cursor: pointer; box-shadow: 0 2px 8px rgba(0, 60, 60, .07); display: grid; gap: 4px; justify-items: center; align-content: start; overflow-wrap: anywhere; }
+.article-carte:hover, .article-carte:focus-visible { border-color: var(--teal); outline: none; } .article-carte:disabled { opacity: .5; cursor: not-allowed; }
+.article-carte span { font-weight: 700; color: var(--teal-fonce); font-size: 17px; } .article-carte small { color: var(--gris); }
+.panier { border-radius: 14px; position: sticky; top: 14px; } .panier details { margin: 6px 0 14px; } .panier details select { margin-bottom: 10px; }
+.ligne { display: grid; grid-template-columns: minmax(0, 1fr) 78px auto 30px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--bord); } .ligne span { overflow-wrap: anywhere; } .ligne input { padding: 6px; text-align: center; } .ligne b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.retirer { border: 0; background: none; color: var(--rouge); font-size: 22px; line-height: 1; cursor: pointer; }
+.total { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0; } .total strong { font-size: 30px; color: var(--teal-fonce); } tr.total { display: table-row; }
+.etat-paiement { min-height: 24px; font-weight: 700; font-size: 17px; margin: 10px 0 0; } .valider { width: 100%; padding: 14px; font-size: 18px; font-weight: 600; border-radius: 12px; }
+.recu { max-width: 360px; margin-inline: auto; text-align: center; } .recu h1 { font-size: 20px; } .recu table { text-align: start; } .recu td { padding: 7px 4px; } .rendu { text-align: center; font-size: 22px; }
+tr.annulee td:not(:last-child) { text-decoration: line-through; color: var(--gris); }
+.tuiles.programmes { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 960px) { .caisse { grid-template-columns: minmax(0, 1fr); } .panier { position: static; } .tuiles.programmes { grid-template-columns: 1fr 1fr; } }

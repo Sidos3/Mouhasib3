@@ -73,6 +73,9 @@
                     ['livre', 3, 'Une comptabilité complète', 'Journal, grand livre, balance et compte de résultat, calculés automatiquement.'],
                     ['gens', 5, 'Trouvez un comptable', 'Invitez le vôtre, ou choisissez parmi ceux qui cherchent du travail.'],
                     ['immeuble', 1, 'Plusieurs entreprises', 'Gérez-les avec un seul compte. Les données de chacune restent séparées.'],
+                    ['caisse', 2, 'Vente rapide', 'Vendez en quelques touches ou avec un code-barres, et imprimez le reçu.'],
+                    ['boite', 3, 'Stock et péremption', 'Soyez prévenu quand un article se termine ou va périmer.'],
+                    ['gens', 4, 'Carnet de dettes', 'Qui vous doit, combien et depuis quand, avec rappel par WhatsApp.'],
                     ['langue', 2, 'Arabe et français', "Changez de langue quand vous voulez, sur toutes les pages."],
                     ['camion', 4, 'Un espace fournisseur', 'Produits, prix, quantités et valeur du stock.'],
                 ] as [$icone, $couleur, $titre, $texte])
@@ -85,7 +88,7 @@
             <div class="bientot">
                 <strong>{{ __("Bientôt") }}</strong>
                 <ul>
-                    @foreach (['caisse' => 'Point de vente', 'boite' => 'Gestion du stock', 'gens' => 'Clients et dettes', 'livre' => 'Factures'] as $icone => $nom)
+                    @foreach (['livre' => 'Factures', 'langue' => 'Vente sans Internet', 'plus' => 'Saisie par la voix et la photo'] as $icone => $nom)
                         <li><x-icone :nom="$icone" /> {{ __($nom) }}</li>
                     @endforeach
                 </ul>

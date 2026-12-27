@@ -17,9 +17,9 @@ class Journal extends Model
         'Banque' => 'Banque',
     ];
 
-    protected $fillable = ['date', 'libelle', 'code_journal', 'user_id'];
+    protected $fillable = ['date', 'libelle', 'code_journal', 'user_id', 'automatic'];
 
-    protected $casts = ['date' => 'date:Y-m-d'];
+    protected $casts = ['date' => 'date:Y-m-d', 'automatic' => 'boolean'];
 
     public function company()
     {

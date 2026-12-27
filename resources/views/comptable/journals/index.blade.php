@@ -28,6 +28,9 @@
                 <tr class="groupe">
                     <td colspan="2">{{ $journal->date->format('d/m/Y') }} · {{ __(\App\Models\Journal::CODES[$journal->code_journal]) }} · {{ $journal->libelle }}</td>
                     <td colspan="2">
+                        @if ($journal->automatic)
+                            <small class="aide">{{ __("Écriture automatique") }}</small>
+                        @else
                         <div class="actions" style="justify-content: flex-end">
                             <a class="btn clair petit" href="{{ route('journals.edit', $journal) }}">{{ __("Modifier") }}</a>
                             <form method="POST" action="{{ route('journals.destroy', $journal) }}" onsubmit="return confirm(@js(__('Supprimer cette écriture ?')))">
@@ -35,6 +38,7 @@
                                 <button class="btn danger petit">{{ __("Supprimer") }}</button>
                             </form>
                         </div>
+                        @endif
                     </td>
                 </tr>
                 @foreach ($journal->entries as $e)

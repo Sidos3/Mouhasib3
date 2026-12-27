@@ -48,7 +48,7 @@ class CompanyController extends Controller
         });
 
         $request->session()->put('company_id', $company->id);
-        $reponse = redirect()->route('admin.dashboard')->with('success', __('Entreprise créée.'));
+        $reponse = redirect()->route('espace')->with('success', __('Entreprise créée.'));
 
         return $comptable && ! $existant ? $this->inviter($comptable, $company, $reponse) : $reponse;
     }
@@ -68,7 +68,7 @@ class CompanyController extends Controller
             return $comptable;
         });
 
-        $reponse = redirect()->route('admin.dashboard')->with('success', __('Comptable ajouté.'));
+        $reponse = redirect()->route('company.comptable')->with('success', __('Comptable ajouté.'));
 
         return $existant ? $reponse : $this->inviter($comptable, $company, $reponse);
     }

@@ -65,6 +65,14 @@ class LangueTest extends TestCase
         $visiter(['/comptable']);
         $this->actingAs($k);
         $visiter(['/travail']);
+        $this->actingAs($admin);
+        $g = app(\App\Services\Gestion::class);
+        $lait = $c->articles()->create(['name' => 'حليب', 'sale_price' => 10, 'quantity' => 5, 'min_quantity' => 9, 'expires_at' => now()->addDay()]);
+        $client = $c->contacts()->create(['type' => 'client', 'name' => 'سيدي', 'phone' => '22223333']);
+        app()->setLocale('ar');
+        $v = $g->vendre($c, $admin, ['token' => \Illuminate\Support\Str::uuid(), 'method' => 'especes', 'recu' => 1, 'contact_id' => $client->id, 'lignes' => [['article_id' => $lait->id, 'quantity' => 1]]]);
+        $g->cloturer($c, $admin, 0);
+        $visiter(['/espace', '/caisse', "/caisse/recus/{$v->id}", '/articles', '/articles/create', "/articles/{$lait->id}/edit", '/operations', '/achats/nouveau', '/depenses/nouvelle', '/contacts', '/contacts?type=fournisseur', "/contacts/{$client->id}", '/cloture', '/vendeurs', '/journals']);
         $f = tap($u('مورد', 'fournisseur'))->save();
         $p = $f->products()->create(['product_name' => 'أرز', 'price' => 5, 'quantity' => 2]);
         $this->actingAs($f);

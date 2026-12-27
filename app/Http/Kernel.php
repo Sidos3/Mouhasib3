@@ -71,6 +71,7 @@ class Kernel extends HttpKernel
         'superadmin' => \App\Http\Middleware\SuperAdminMiddleware::class,
         'comptable' => \App\Http\Middleware\ComptableMiddleware::class,
         'supplier' => \App\Http\Middleware\SupplierSpace::class,
+        'role' => \App\Http\Middleware\Role::class,
         'company' => \App\Http\Middleware\CurrentCompany::class,
     ];
 }

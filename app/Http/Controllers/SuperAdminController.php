@@ -16,6 +16,7 @@ class SuperAdminController extends Controller
         'fournisseur' => 'Fournisseur',
         'user' => 'Sans rôle',
         'superadmin' => 'Super administrateur',
+        'vendeur' => 'Vendeur',
     ];
 
     /** Tous les comptes de l'application. Les écritures des entreprises restent privées. */

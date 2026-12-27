@@ -16,6 +16,13 @@ class CurrentCompany
     {
         $companies = $request->user()->accessibleCompanies()->get();
 
+        if ($companies->isEmpty() && $request->user()->role === 'vendeur') {
+            auth()->logout();
+            $request->session()->invalidate();
+
+            return redirect()->route('login')->with('error', __("Votre accès à cette entreprise a été supprimé."));
+        }
+
         if ($companies->isEmpty()) {
             return match ($request->user()->role) {
                 'superadmin' => redirect()->route('superadmin.dashboard'),

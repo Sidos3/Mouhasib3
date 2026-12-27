@@ -57,6 +57,26 @@ class Company extends Model
         return $this->belongsTo(User::class, 'admin_user_id');
     }
 
+    public function articles()
+    {
+        return $this->hasMany(Article::class);
+    }
+
+    public function contacts()
+    {
+        return $this->hasMany(Contact::class);
+    }
+
+    public function operations()
+    {
+        return $this->hasMany(Operation::class);
+    }
+
+    public function closings()
+    {
+        return $this->hasMany(CashClosing::class);
+    }
+
     public function workRequests()
     {
         return $this->hasMany(WorkRequest::class);
